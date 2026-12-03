@@ -101,7 +101,6 @@
     {
       "id": "mexico",
       "titulo": "México",
-      "solo_si_es_grande": true,
       "grande": [
         "sismo",
         "terremoto",
@@ -136,8 +135,8 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
         "https://animalpolitico.com/feed"
       ],
-      "maximo": 2,
-      "umbral": 4
+      "maximo": 4,
+      "umbral": 2
     },
     {
       "id": "mundo",
@@ -150,7 +149,7 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
       ],
       "maximo": 5,
-      "umbral": 5
+      "umbral": 4
     },
     {
       "id": "finanzas",

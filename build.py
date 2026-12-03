@@ -326,7 +326,7 @@ def armar(config, obtener):
         if sec.get("solo_si_es_grande"):
             lista = [n for n in lista if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
         for n in lista:
-            n["puntos"] = importancia(n, config)
+            n["puntos"] = importancia(n, config) + cuenta(n["texto"], sec.get("grande", []))
         # a igual importancia, mejor un medio directo (de ahí se puede sacar el texto)
         lista.sort(key=lambda n: (n["puntos"], not es_google(n), n["fecha"] or limite), reverse=True)
         elegidas = []
@@ -378,13 +378,14 @@ grandes desastres, economía que mueve mercados o el bolsillo de la gente, avanc
 - Descarta: deportes, espectáculos, notas de servicio (tipo de cambio de hoy, clima, trámites), opinión, \
 listas y consejos, crímenes aislados, declaraciones sin consecuencias, curiosidades, notas promocionales, \
 seguimientos menores de una historia que ya elegiste y cualquier cosa repetida.
-- mexico: solo algo de importancia nacional, máximo {max_mexico}. Lo normal es que esté vacía.
+- mexico: lo más importante que pasó en México, máximo {max_mexico}. Lo normal son 2 o 3; \
+la lectora siempre quiere saber qué pasa en su país, así que solo déjala vacía si de verdad no hubo nada relevante.
 - finanzas: solo si de verdad importa (bancos centrales, inflación, aranceles, caídas o subidas fuertes \
 de mercados, crisis), máximo {max_finanzas}. Lo normal es que esté vacía o con una.
 - buenas: máximo 2, solo si son buenas noticias con sustancia. Si no, lista vacía.
-- mundo: solo lo esencial, máximo {max_mundo}. Un día normal son 2 o 3.
+- mundo: lo esencial del mundo, máximo {max_mundo}. Un día normal son 2 o 3.
 - Es correcto, y preferible, dejar secciones vacías. Mejor poco y bueno.
-- principal: el id de la nota más importante de todas (de mexico si hubo algo grande en México).
+- principal: el id de la nota más importante de todas, sea de México o del mundo.
 
 Responde SOLO con JSON: {{"principal": "id", "mexico": ["id"], "mundo": ["id"], "finanzas": ["id"], "buenas": ["id"]}} \
 con las notas de cada sección en orden de importancia.
@@ -413,7 +414,7 @@ def editor_ia(candidatas, config):
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
         "messages": [{"role": "user", "content": EDITOR.format(
-            max_mundo=maximos.get("mundo", 5), max_mexico=maximos.get("mexico", 2),
+            max_mundo=maximos.get("mundo", 5), max_mexico=maximos.get("mexico", 4),
             max_finanzas=maximos.get("finanzas", 2), candidatas="\n".join(lineas))}],
     }).encode()
     req = urllib.request.Request(
@@ -455,10 +456,11 @@ def edicion(secciones):
     if elegida is not None and (elegida in mexico or elegida in mundo):
         principal = elegida
         (mexico if elegida in mexico else mundo).remove(elegida)
-    elif mexico:
-        principal = mexico.pop(0)
-    elif mundo:
-        principal = mundo.pop(0)
+    else:
+        primeras = [l[0] for l in (mexico, mundo) if l]
+        if primeras:
+            principal = max(primeras, key=lambda n: n.get("puntos", 0))
+            (mexico if principal in mexico else mundo).remove(principal)
     opciones = [l[0] for l in (mexico, mundo) if l]
     if opciones:
         secundaria = max(opciones, key=lambda n: n.get("puntos", 0))

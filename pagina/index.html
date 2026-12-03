@@ -255,7 +255,7 @@ async function imprimir() {
   let izq = "";
   if (ed && ed.principal) {
     const p = ed.principal;
-    const etiqueta = ed.mexico && (ed.mexico.length || /mexic/i.test(normal(p.titulo + " " + p.resumen))) ? "Primera plana · México" : "Primera plana";
+    const etiqueta = /mexic/.test(normal(p.titulo + " " + (p.resumen || ""))) ? "Primera plana · México" : "Primera plana";
     izq += `<p class="antetitulo">${etiqueta}</p><div class="titular">${enlace(p, esc(p.titulo))}</div>${foto(p)}`
       + (texto(p, 4, "entrada capitular") || `<p class="entrada">${enlace(p, "Leer la nota en " + esc(p.fuente) + " →")}</p>`)
       + `<p class="fuente">${esc(p.fuente)}</p>`;
@@ -284,7 +284,6 @@ async function imprimir() {
       + (peso.aviso ? `<p class="aviso">${esc(peso.aviso)}</p>` : "")
       + `<p class="nota-pie">Pesos por dólar · tipo de cambio de referencia.</p></section>`;
   }
-  if (ed) lateral += seccion("También en México", ed.mexico, "caja", false);
   // Si hoy ya hay una fecha importante arriba, o no hay nada relevante, va un dato curioso
   if (dia && !ef) {
     const texto = dia.url ? `<a href="${esc(dia.url)}" target="_blank" rel="noopener">${esc(dia.texto)}</a>` : esc(dia.texto);
@@ -296,8 +295,11 @@ async function imprimir() {
 
   if (ed) {
     const mundoClase = "mundo" + ((ed.mundo || []).length <= 2 ? " pocas" : "");
-    const cuerpo = seccion("Mundo", ed.mundo, mundoClase) + seccion("Finanzas", ed.finanzas, "finanzas");
+    const cuerpo = seccion("México", ed.mexico, "mundo mexico" + ((ed.mexico || []).length <= 2 ? " pocas" : ""))
+      + seccion("Finanzas", ed.finanzas, "finanzas");
     if (cuerpo) html += `<div class="cuerpo">${cuerpo}</div>`;
+    const cuerpoMundo = seccion("Mundo", ed.mundo, mundoClase);
+    if (cuerpoMundo) html += `<div class="cuerpo">${cuerpoMundo}</div>`;
     if (ed.buenas?.length) {
       html += `<section class="buenas"><h2>Buenas noticias</h2><div class="rejilla${ed.buenas.length === 1 ? " una" : ""}">${ed.buenas.map(b => nota(b)).join("")}</div></section>`;
     }
