@@ -1,0 +1,84 @@
+{
+  "nombre": "El Diario de Nani",
+  "lema": "Una edición al día. Lees, te enteras, cierras.",
+  "zona_horaria": "Asia/Seoul",
+  "hora_edicion": "6:00",
+  "notas_por_seccion": 3,
+  "horas_maximas": 48,
+
+  "_ayuda": "intereses suben una nota en el orden; evitar la descarta; palabras (por sección) son obligatorias: si ninguna nota de la sección las trae, sale un tramo de historia del tema.",
+
+  "intereses": [
+    "robot", "automatiza", "mecatron", "plc", "siemens", "industria 4.0", "manufactura", "cnc",
+    "inteligencia artificial", "semiconductor", "ingenier", "emprend", "startup",
+    "cine", "pelicula", "director", "guion", "rodaje", "festival", "cineasta", "teatro",
+    "diseno", "arte", "museo", "corea", "seul", "monterrey", "cdmx", "ciudad de mexico",
+    "ciencia", "descubr", "espacio", "historia", "arqueolog"
+  ],
+  "evitar": [
+    "futbol", "liga mx", "gol ", "boxeo", "nfl", "nba", "beisbol", "horoscopo", "farandula",
+    "chisme", "reality", "loteria", "en vivo", "minuto a minuto", "kardashian", "influencer"
+  ],
+
+  "secciones": [
+    {
+      "titulo": "Robótica y automatización",
+      "tema": "robotica",
+      "palabras": ["robot", "automatiza", "automation", "mecatron", "plc", "siemens", "industria 4.0",
+                   "manufactura", "fabrica", "cnc", "dron", "sensor", "semiconductor", "chip",
+                   "inteligencia artificial", "ingenier"],
+      "fuentes": [
+        "https://news.google.com/rss/search?q=rob%C3%B3tica+OR+%22automatizaci%C3%B3n+industrial%22+OR+mecatr%C3%B3nica+OR+%22industria+4.0%22+when:3d&hl=es-419&gl=MX&ceid=MX:es-419",
+        "https://spectrum.ieee.org/feeds/topic/robotics.rss",
+        "https://www.therobotreport.com/feed/"
+      ]
+    },
+    {
+      "titulo": "Cine y diseño de arte",
+      "tema": "cine",
+      "palabras": ["cine", "pelicula", "film", "director", "guion", "rodaje", "festival", "cineasta",
+                   "estreno", "oscar", "teatro", "museo", "exposicion", "diseno", "fotografia", "arte"],
+      "fuentes": [
+        "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada",
+        "https://news.google.com/rss/search?q=cine+OR+cineasta+OR+%22festival+de+cine%22+OR+%22direcci%C3%B3n+de+arte%22+when:2d&hl=es-419&gl=MX&ceid=MX:es-419"
+      ]
+    },
+    {
+      "titulo": "Corea",
+      "tema": "corea",
+      "palabras": ["corea", "seul", "korea", "seoul"],
+      "fuentes": [
+        "https://sp.yna.co.kr/RSS/news.xml",
+        "https://news.google.com/rss/search?q=%22Corea+del+Sur%22+when:2d&hl=es-419&gl=MX&ceid=MX:es-419"
+      ]
+    },
+    {
+      "titulo": "México",
+      "tema": "mexico",
+      "fuentes": [
+        "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
+        "https://animalpolitico.com/feed",
+        "https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=MX&ceid=MX:es-419"
+      ]
+    },
+    {
+      "titulo": "Mundo",
+      "tema": "general",
+      "fuentes": [
+        "https://feeds.bbci.co.uk/mundo/rss.xml",
+        "https://rss.dw.com/xml/rss-sp-all",
+        "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419"
+      ]
+    },
+    {
+      "titulo": "Ciencia",
+      "tema": "ciencia",
+      "palabras": ["ciencia", "cientific", "investiga", "estudio", "descubr", "espacio", "nasa",
+                   "planeta", "fisica", "biolog", "arqueolog", "clima", "especie"],
+      "fuentes": [
+        "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=es-419&gl=MX&ceid=MX:es-419",
+        "https://feeds.bbci.co.uk/mundo/rss.xml"
+      ]
+    }
+  ]
+}
