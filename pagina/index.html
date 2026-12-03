@@ -69,6 +69,21 @@
   figcaption { font-size:11px; font-style:italic; color:var(--gris); margin-top:3px; }
 
   .caja { margin-bottom:18px; }
+  .indicadores { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .moneda .nombre { font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); margin:0; }
+  .moneda .valor { font-size:28px; }
+  .finanzas .nota-pie { margin-bottom:12px; padding-bottom:10px; border-bottom:1px solid var(--suave); }
+  .plegable { border-bottom:1px solid var(--suave); padding:10px 0; }
+  .plegable summary { list-style:none; cursor:pointer; text-transform:none; letter-spacing:0; color:inherit; font-weight:400; }
+  .plegable summary::-webkit-details-marker { display:none; }
+  .plegable summary::after { content:none; }
+  .plegable[open] summary { display:block; }
+  .plegable .titulo { display:block; font-family:"Playfair Display", Georgia, serif; font-weight:700; font-size:18px; line-height:1.2; }
+  .plegable .titulo::after { content:" ▾"; color:var(--rojo); font-size:13px; }
+  .plegable[open] .titulo::after { content:" ▴"; }
+  .plegable .fuente { display:block; margin-top:3px; }
+  .plegable .resumen { margin-top:8px; }
+  .ir { margin:6px 0 0; font-size:13px; font-weight:700; color:var(--rojo); }
   .dolar { margin:2px 0; font-size:15px; }
   .dolar .valor { font-family:"Playfair Display", serif; font-weight:900; font-size:34px; margin-right:6px; }
   .sube { color:var(--verde); } .baja { color:var(--rojo); }
@@ -179,6 +194,25 @@ function nota(n, conFoto = false) {
   return `<article class="nota"><h3>${enlace(n, esc(n.titulo))}</h3>${conFoto ? foto(n) : ""}`
     + texto(n) + (n.fuente ? `<p class="fuente">${esc(n.fuente)}</p>` : "") + `</article>`;
 }
+// Finanzas: indicadores diarios y noticias que se abren al tocarlas
+function finanzas(notas, peso) {
+  let out = "";
+  if (peso) {
+    out += `<div class="indicadores">` + peso.map(m => `<div class="moneda"><p class="nombre">Peso frente al ${m.nombre.toLowerCase()}</p>`
+      + `<p class="dolar"><span class="valor">$${esc(m.valor)}</span><span class="${m.dia > 0 ? "baja" : "sube"}">`
+      + `${m.dia > 0 ? "▲" : "▼"} ${Math.abs(m.dia).toFixed(2)} %</span></p></div>`).join("") + `</div>`
+      + peso.filter(m => m.aviso).map(m => `<p class="aviso">Movimiento importante: ${esc(m.aviso)}</p>`).join("")
+      + `<p class="nota-pie">Pesos por cada dólar y por cada euro · variación contra el día anterior.</p>`;
+  }
+  out += (notas || []).map(n => {
+    const resumen = n.resumen || (n.cuerpo || []).slice(0, 2).join(" ");
+    return `<details class="plegable"><summary><span class="titulo">${esc(n.titulo)}</span><span class="fuente">${esc(n.fuente)}</span></summary>`
+      + (resumen ? `<p class="resumen">${esc(resumen)}</p>` : "")
+      + `<p class="ir">${enlace(n, "Leer la nota completa →")}</p></details>`;
+  }).join("");
+  return out ? `<section class="finanzas"><h2>Finanzas</h2>${out}</section>` : "";
+}
+
 function seccion(titulo, notas, clase, conFoto = true) {
   if (!notas || !notas.length) return "";
   return `<section class="${clase}"><h2>${esc(titulo)}</h2>${notas.map((n, i) => nota(n, conFoto && i === 0)).join("")}</section>`;
@@ -192,19 +226,24 @@ async function edicionDeHoy(corte) {
   return pedir(`ediciones/${elegida.id}.json`);
 }
 
-async function pesoDolar(corte) {
+async function monedas(corte) {
   const inicio = new Date(corte.getTime() - 10 * 864e5).toISOString().slice(0, 10);
   const fin = corte.toISOString().slice(0, 10);
-  const datos = await pedir(`https://api.frankfurter.app/${inicio}..${fin}?from=USD&to=MXN`);
-  const serie = Object.keys(datos.rates).sort().map(f => datos.rates[f].MXN);
-  if (serie.length < 2) return null;
-  const hoy = serie.at(-1), ayer = serie.at(-2), semana = serie[Math.max(0, serie.length - 6)];
-  const dia = (hoy - ayer) / ayer * 100, sem = (hoy - semana) / semana * 100;
-  let aviso = "";
-  // Si el dólar cuesta más pesos, el peso se debilitó
-  if (Math.abs(dia) >= 1) aviso = `Movimiento importante: el peso se ${dia > 0 ? "debilitó" : "fortaleció"} ${Math.abs(dia).toFixed(1)} % en un día.`;
-  else if (Math.abs(sem) >= 2.5) aviso = `Movimiento importante: el peso se ${sem > 0 ? "debilitó" : "fortaleció"} ${Math.abs(sem).toFixed(1)} % en la semana.`;
-  return { valor: hoy.toFixed(2), dia, aviso };
+  const datos = await pedir(`https://api.frankfurter.app/${inicio}..${fin}?from=USD&to=MXN,EUR`);
+  const fechas = Object.keys(datos.rates).sort();
+  if (fechas.length < 2) return null;
+  const r = fechas.map(f => datos.rates[f]);
+  // Pesos por dólar y pesos por euro
+  const series = { "Dólar": r.map(x => x.MXN), "Euro": r.map(x => x.MXN / x.EUR) };
+  return Object.entries(series).map(([nombre, s]) => {
+    const hoy = s.at(-1), ayer = s.at(-2), semana = s[Math.max(0, s.length - 6)];
+    const dia = (hoy - ayer) / ayer * 100, sem = (hoy - semana) / semana * 100;
+    let aviso = "";
+    // Si la moneda cuesta más pesos, el peso se debilitó
+    if (Math.abs(dia) >= 1) aviso = `el peso se ${dia > 0 ? "debilitó" : "fortaleció"} ${Math.abs(dia).toFixed(1)} % frente al ${nombre.toLowerCase()} en un día.`;
+    else if (Math.abs(sem) >= 2.5) aviso = `el peso se ${sem > 0 ? "debilitó" : "fortaleció"} ${Math.abs(sem).toFixed(1)} % frente al ${nombre.toLowerCase()} en la semana.`;
+    return { nombre, valor: hoy.toFixed(2), dia, aviso };
+  });
 }
 
 // Solo cuenta como relevante si es de México o un hito de cultura general
@@ -243,7 +282,7 @@ async function imprimir() {
     edicionDeHoy(corte).catch(() => null),
     pedir("efemerides.json").catch(() => ({})),
     pedir("cultura.json").catch(() => null),
-    pesoDolar(corte).catch(() => null),
+    monedas(corte).catch(() => null),
     unDiaComoHoy(corte).catch(() => null),
   ]);
 
@@ -278,12 +317,6 @@ async function imprimir() {
       + (resto ? `<details><summary>Seguir leyendo</summary><p class="resumen">${esc(resto)}</p></details>` : "")
       + `</section>`;
   }
-  if (peso) {
-    lateral += `<section class="caja"><h2>Peso frente al dólar</h2><p class="dolar"><span class="valor">$${esc(peso.valor)}</span>`
-      + `<span class="${peso.dia > 0 ? "baja" : "sube"}">${peso.dia > 0 ? "▲" : "▼"} ${Math.abs(peso.dia).toFixed(2)} %</span></p>`
-      + (peso.aviso ? `<p class="aviso">${esc(peso.aviso)}</p>` : "")
-      + `<p class="nota-pie">Pesos por dólar · tipo de cambio de referencia.</p></section>`;
-  }
   // Si hoy ya hay una fecha importante arriba, o no hay nada relevante, va un dato curioso
   if (dia && !ef) {
     const texto = dia.url ? `<a href="${esc(dia.url)}" target="_blank" rel="noopener">${esc(dia.texto)}</a>` : esc(dia.texto);
@@ -296,7 +329,7 @@ async function imprimir() {
   if (ed) {
     const mundoClase = "mundo" + ((ed.mundo || []).length <= 2 ? " pocas" : "");
     const cuerpo = seccion("México", ed.mexico, "mundo mexico" + ((ed.mexico || []).length <= 2 ? " pocas" : ""))
-      + seccion("Finanzas", ed.finanzas, "finanzas");
+      + finanzas(ed.finanzas, peso);
     if (cuerpo) html += `<div class="cuerpo">${cuerpo}</div>`;
     const cuerpoMundo = seccion("Mundo", ed.mundo, mundoClase);
     if (cuerpoMundo) html += `<div class="cuerpo">${cuerpoMundo}</div>`;
