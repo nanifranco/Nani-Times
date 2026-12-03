@@ -236,34 +236,36 @@ def efemeride(hoy):
 
 
 def tipo_de_cambio(hoy, obtener):
-    inicio = (hoy - timedelta(days=8)).strftime("%Y-%m-%d")
-    url = f"https://api.frankfurter.app/{inicio}..?from=USD&to=MXN,KRW,EUR"
+    """Peso frente al dólar, con aviso si hubo un movimiento importante."""
+    inicio = (hoy - timedelta(days=10)).strftime("%Y-%m-%d")
+    url = f"https://api.frankfurter.app/{inicio}..?from=USD&to=MXN"
     try:
         tasas = json.loads(obtener(url, "cambio"))["rates"]
-        fechas = sorted(tasas)
-        h, a = tasas[fechas[-1]], tasas[fechas[-2]]
+        serie = [tasas[f]["MXN"] for f in sorted(tasas)]
+        hoy_v, ayer_v, semana_v = serie[-1], serie[-2], serie[max(0, len(serie) - 6)]
     except Exception:
         return None
+    dia = (hoy_v - ayer_v) / ayer_v * 100
+    semana = (hoy_v - semana_v) / semana_v * 100
+    aviso = ""
+    # Si el dólar cuesta más pesos, el peso se debilitó
+    if abs(dia) >= 1:
+        aviso = f"Movimiento importante: el peso se {'debilitó' if dia > 0 else 'fortaleció'} {abs(dia):.1f} % en un día."
+    elif abs(semana) >= 2.5:
+        aviso = f"Movimiento importante: el peso se {'debilitó' if semana > 0 else 'fortaleció'} {abs(semana):.1f} % en la semana."
+    return {"valor": f"{hoy_v:.2f}", "dia": dia, "aviso": aviso}
 
-    def fila(nombre, hoy_v, ayer_v, dec):
-        return {"nombre": nombre, "valor": f"{hoy_v:,.{dec}f}", "cambio": (hoy_v - ayer_v) / ayer_v * 100}
 
-    return [
-        fila("Dólar → pesos", h["MXN"], a["MXN"], 2),
-        fila("Dólar → wones", h["KRW"], a["KRW"], 0),
-        fila("Peso → wones", h["KRW"] / h["MXN"], a["KRW"] / a["MXN"], 1),
-        fila("Euro → pesos", h["MXN"] / h["EUR"], a["MXN"] / a["EUR"], 2),
-    ]
-
-
-def historia_de_pais(config, hoy, secciones):
-    """Sale cada N días, o cualquier día en que haya poca noticia."""
+def historia_de_pais(hoy):
     paises = json.loads((RAIZ / "paises.json").read_text(encoding="utf-8"))
-    cada = config.get("historia_cada_dias", 2)
-    poca_noticia = sum(len(s["notas"]) for s in secciones.values()) < 8
-    if hoy.toordinal() % cada and not poca_noticia:
-        return None
-    return paises[(hoy.toordinal() // cada) % len(paises)]
+    return paises[hoy.toordinal() % len(paises)]
+
+
+def cultura_del_dia(hoy):
+    """Una palabra, una obra, un concepto y un personaje; rotan cada día."""
+    datos = json.loads((RAIZ / "cultura.json").read_text(encoding="utf-8"))
+    n = hoy.toordinal()
+    return {k: v[n % len(v)] for k, v in datos.items()}
 
 
 # ---------------------------------------------------------------- HTML
@@ -300,7 +302,7 @@ def seccion_html(titulo, notas, clase="", con_imagen=True):
     return f'<section class="{clase}"><h2>{e(titulo)}</h2>{cuerpo}</section>'
 
 
-def render(config, secciones, hoy, dia, cambio, pais, ef=None):
+def render(config, secciones, hoy, dia, cambio, pais, ef=None, cultura=None):
     notas = lambda sid: secciones.get(sid, {"notas": []})["notas"]
     mundo, mexico, finanzas, buenas = notas("mundo"), notas("mexico"), notas("finanzas"), notas("buenas")
 
@@ -326,12 +328,12 @@ def render(config, secciones, hoy, dia, cambio, pais, ef=None):
 
     lateral = ""
     if cambio:
-        filas = "".join(
-            f'<tr><td>{e(c["nombre"])}</td><td class="num">{e(c["valor"])}</td>'
-            f'<td class="num {"sube" if c["cambio"] > 0 else "baja"}">'
-            f'{"▲" if c["cambio"] > 0 else "▼"} {abs(c["cambio"]):.2f}%</td></tr>' for c in cambio)
-        lateral += (f'<section class="caja"><h2>Indicadores</h2><table class="cambio">{filas}</table>'
-                    f'<p class="nota-pie">Tipo de cambio de referencia; variación contra el día anterior.</p></section>')
+        flecha = "▲" if cambio["dia"] > 0 else "▼"
+        aviso = f'<p class="aviso">{e(cambio["aviso"])}</p>' if cambio["aviso"] else ""
+        lateral += (f'<section class="caja"><h2>Peso frente al dólar</h2>'
+                    f'<p class="dolar"><span class="valor">${e(cambio["valor"])}</span> '
+                    f'<span class="{"baja" if cambio["dia"] > 0 else "sube"}">{flecha} {abs(cambio["dia"]):.2f} %</span></p>'
+                    f'{aviso}<p class="nota-pie">Pesos por dólar · tipo de cambio de referencia.</p></section>')
     if mexico_resto:
         lateral += seccion_html("También en México", mexico_resto, "caja", False)
     if dia:
@@ -351,6 +353,15 @@ def render(config, secciones, hoy, dia, cambio, pais, ef=None):
     abajo = f'<div class="abajo{" una" if not (buenas_html and pais_html) else ""}">{buenas_html}{pais_html}</div>' \
         if (buenas_html or pais_html) else ""
 
+    cultura_html = ""
+    if cultura:
+        piezas = [("Palabra del día", "palabras"), ("Una obra para conocer", "obras"),
+                  ("Un concepto", "conceptos"), ("Un personaje", "personajes")]
+        cultura_html = '<section class="cultura"><h2>Cultura general</h2><div class="rejilla">' + "".join(
+            f'<article><p class="antetitulo">{e(et)}</p><h3>{e(cultura[k]["titulo"])}</h3>'
+            f'<p class="resumen">{e(cultura[k]["texto"])}</p></article>'
+            for et, k in piezas if k in cultura) + "</div></section>"
+
     hoy_es = ""
     if ef:
         cumple = f" · Hoy se cumplen {ef['cumple']} años" if ef.get("cumple") else ""
@@ -359,7 +370,7 @@ def render(config, secciones, hoy, dia, cambio, pais, ef=None):
                   f'<p class="capitular">{e(ef["texto"])}</p></section>')
 
     return PLANTILLA.format(
-        hoy_es=hoy_es,
+        hoy_es=hoy_es, cultura=cultura_html,
         nombre=e(config["nombre"]), lema=e(config.get("lema", "")),
         ciudad=e(config.get("ciudad", "")), fecha=e(fecha_larga(hoy)),
         numero=hoy.timetuple().tm_yday, minutos=minutos, hora=e(config.get("hora_edicion", "")),
@@ -440,6 +451,15 @@ PLANTILLA = """<!DOCTYPE html>
                  font-size:clamp(26px, 3.6vw, 38px); line-height:1.1; text-transform:none; letter-spacing:0;
                  text-align:left; border:0; padding:0; margin:0 0 12px; }}
   .hoyes .capitular {{ column-count:3; column-gap:30px; column-rule:1px solid var(--suave); margin:0; font-size:16px; }}
+  .cultura {{ margin-top:16px; padding-bottom:16px; border-bottom:2px solid var(--tinta); }}
+  .cultura .rejilla {{ display:grid; grid-template-columns:repeat(4, 1fr); }}
+  .cultura article {{ padding:0 16px; border-left:1px solid var(--suave); }}
+  .cultura article:first-child {{ padding-left:0; border-left:0; }}
+  .cultura article:last-child {{ padding-right:0; }}
+  .cultura h3 {{ font-style:italic; }}
+  .dolar {{ margin:2px 0; font-size:15px; }}
+  .dolar .valor {{ font-family:"Playfair Display", serif; font-weight:900; font-size:34px; margin-right:6px; }}
+  .aviso {{ margin:6px 0 0; padding:6px 8px; border:1px solid var(--rojo); color:var(--rojo); font-weight:700; font-size:13px; }}
   .caja {{ margin-bottom:18px; }}
   .cambio {{ width:100%; border-collapse:collapse; font-size:14px; }}
   .cambio td {{ padding:5px 0; border-bottom:1px dotted var(--suave); }}
@@ -457,6 +477,7 @@ PLANTILLA = """<!DOCTYPE html>
   footer p {{ margin:4px 0; color:var(--gris); font-style:italic; }}
   .vacio {{ text-align:center; color:var(--gris); }}
 
+  @media (max-width:1000px) {{ .cultura .rejilla {{ grid-template-columns:1fr 1fr; row-gap:16px; }} .cultura article {{ padding:0 14px 0 0; border:0; }} }}
   @media (max-width:820px) {{
     .hoja {{ padding:14px 16px 40px; }}
     .orejas, .fecha span:nth-child(2) {{ display:none; }}
@@ -464,23 +485,26 @@ PLANTILLA = """<!DOCTYPE html>
     .portada > *, .cuerpo > *, .abajo > * {{ padding:0 !important; border:0 !important; }}
     .portada > aside, .cuerpo > * + *, .abajo > * + * {{ margin-top:16px; border-top:2px solid var(--tinta) !important; padding-top:14px !important; }}
     .cuerpo > .mundo, .hoyes .capitular {{ column-count:1; }}
+    .cultura .rejilla {{ grid-template-columns:1fr; }}
+    .cultura article {{ padding:0 !important; border:0; }}
+    .cultura article + article {{ margin-top:14px; padding-top:12px !important; border-top:1px solid var(--suave); }}
   }}
 </style>
 </head>
 <body>
 <div class="hoja">
-  <div class="orejas"><div>«{lema}»</div><div>Precio: cero minutos de scroll infinito</div></div>
+  <div class="orejas"><div>«{lema}»</div><div>Edición diaria · Noticias, historia y cultura general</div></div>
   <h1 class="cabecera">{nombre}</h1>
   <div class="fecha"><span>{ciudad} · {fecha}</span><span>Edición n.º {numero}</span><span>Lectura: {minutos} min</span></div>
 
   {hoy_es}
   <div class="portada">{portada}<aside>{lateral}</aside></div>
+  {cultura}
   <div class="cuerpo">{mundo}{finanzas}</div>
   {abajo}
 
   <footer>
-    <p class="fin">Fin de la edición</p>
-    <p>Ya estás al día. No hay nada más que ver aquí.</p>
+    <p class="fin">{nombre}</p>
     <p>La siguiente edición sale mañana a las {hora}.</p>
   </footer>
 </div>
@@ -511,11 +535,12 @@ def main():
     secciones, fallidas = armar(config, obtener)
     dia = dia_como_hoy(hoy, obtener)
     cambio = tipo_de_cambio(hoy, obtener)
-    pais = historia_de_pais(config, hoy, secciones)
+    pais = historia_de_pais(hoy)
+    cultura = cultura_del_dia(hoy)
     ef = efemeride(hoy)
 
     SALIDA.mkdir(exist_ok=True)
-    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia, cambio, pais, ef), encoding="utf-8")
+    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia, cambio, pais, ef, cultura), encoding="utf-8")
 
     for s in secciones.values():
         print(f"{s['titulo']}: {len(s['notas'])} notas")

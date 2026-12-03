@@ -1,11 +1,10 @@
 {
   "nombre": "El Diario de Nani",
-  "lema": "Una edición al día. Lees, te enteras, cierras.",
+  "lema": "Lo que pasa en el mundo y lo que vale la pena saber",
   "ciudad": "Seúl",
   "zona_horaria": "Asia/Seoul",
   "hora_edicion": "6:00",
   "horas_maximas": 36,
-  "historia_cada_dias": 2,
 
   "evitar": [
     "futbol", "liga mx", "gol ", "boxeo", "nfl", "nba", "beisbol", "formula 1", "tenis",
