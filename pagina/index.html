@@ -52,6 +52,9 @@
   .titular { font-family:"Playfair Display", Georgia, serif; font-weight:900; font-size:clamp(30px, 4.6vw, 50px);
              line-height:1.04; letter-spacing:-.01em; margin:0 0 14px; }
   .entrada { font-size:18px; margin:0 0 8px; }
+  .izq .resumen { font-size:16px; }
+  .resumen + .resumen { margin-top:8px; }
+  details .fuente { margin-top:6px; }
   .secundaria { margin-top:16px; padding-top:14px; border-top:1px solid var(--tinta); }
   .secundaria h3 { font-size:clamp(22px, 2.8vw, 30px); font-weight:900; line-height:1.1; }
 
@@ -149,10 +152,28 @@ function enlace(n, html) { return `<a href="${esc(n.enlace)}" target="_blank" re
 function foto(n) {
   return n.imagen ? `<figure><img src="${esc(n.imagen)}" alt="" loading="lazy" onerror="this.parentNode.remove()"><figcaption>Foto: ${esc(n.fuente)}</figcaption></figure>` : "";
 }
+// Texto de la nota: los primeros párrafos a la vista y el resto en "Seguir leyendo"
+function texto(n, visibles = 2, clase = "resumen") {
+  const c = n.cuerpo || [];
+  let out = n.resumen ? `<p class="${clase}">${esc(n.resumen)}</p>` : "";
+  if (!c.length) return out;
+  const ver = n.resumen ? Math.max(1, visibles - 1) : visibles;
+  if (!n.resumen && clase !== "resumen") {           // la entrada lleva capitular
+    out += `<p class="${clase}">${esc(c[0])}</p>`;
+    out += c.slice(1, ver).map(x => `<p class="resumen">${esc(x)}</p>`).join("");
+  } else {
+    out += c.slice(0, ver).map(x => `<p class="resumen">${esc(x)}</p>`).join("");
+  }
+  const resto = c.slice(ver);
+  if (resto.length) {
+    out += `<details><summary>Seguir leyendo</summary>${resto.map(x => `<p class="resumen">${esc(x)}</p>`).join("")}`
+      + `<p class="fuente">${enlace(n, "Nota completa en " + esc(n.fuente) + " →")}</p></details>`;
+  }
+  return out;
+}
 function nota(n, conFoto = false) {
   return `<article class="nota"><h3>${enlace(n, esc(n.titulo))}</h3>${conFoto ? foto(n) : ""}`
-    + (n.resumen ? `<p class="resumen">${esc(n.resumen)}</p>` : "")
-    + (n.fuente ? `<p class="fuente">${esc(n.fuente)}</p>` : "") + `</article>`;
+    + texto(n) + (n.fuente ? `<p class="fuente">${esc(n.fuente)}</p>` : "") + `</article>`;
 }
 function seccion(titulo, notas, clase, conFoto = true) {
   if (!notas || !notas.length) return "";
@@ -232,11 +253,12 @@ async function imprimir() {
     const p = ed.principal;
     const etiqueta = ed.mexico && (ed.mexico.length || /mexic/i.test(normal(p.titulo + " " + p.resumen))) ? "Primera plana · México" : "Primera plana";
     izq += `<p class="antetitulo">${etiqueta}</p><div class="titular">${enlace(p, esc(p.titulo))}</div>${foto(p)}`
-      + `<p class="entrada capitular">${esc(p.resumen || "Abre la nota para leerla completa.")}</p><p class="fuente">${esc(p.fuente)}</p>`;
+      + (texto(p, 4, "entrada capitular") || `<p class="entrada">${enlace(p, "Leer la nota en " + esc(p.fuente) + " →")}</p>`)
+      + `<p class="fuente">${esc(p.fuente)}</p>`;
     if (ed.secundaria) {
       const s = ed.secundaria;
       izq += `<div class="secundaria"><p class="antetitulo">También importante</p><h3>${enlace(s, esc(s.titulo))}</h3>`
-        + (s.resumen ? `<p class="resumen">${esc(s.resumen)}</p>` : "") + `<p class="fuente">${esc(s.fuente)}</p></div>`;
+        + texto(s, 2) + `<p class="fuente">${esc(s.fuente)}</p></div>`;
     }
   } else {
     izq = `<p class="vacio">La edición de hoy todavía no llega. Vuelve en un rato.</p>`;

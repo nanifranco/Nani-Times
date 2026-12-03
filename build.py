@@ -9,6 +9,8 @@ efeméride, dato curioso, peso, un día como hoy) con tu fecha local.
     python3 build.py --local carpeta  # usa archivos de prueba (mundo.xml, mexico.xml, ...)
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from html.parser import HTMLParser
 import email.utils
 import html
 import json
@@ -89,6 +91,146 @@ def buscar_imagen(nodo, descripcion_cruda):
     return html.unescape(m.group(1)) if m else ""
 
 
+# ---------------------------------------------------------------- texto de las notas
+
+BASURA = ["suscrib", "newsletter", "boletin", "lee tambien", "te puede interesar", "haz clic", "cookies",
+          "todos los derechos", "derechos reservados", "siguenos", "descarga la app", "publicidad",
+          "whatsapp", "telegram", "recibe las noticias", "click here", "sign up", "subscribe",
+          "relacionad", "mas informacion", "foto:", "imagen:", "getty images", "este articulo fue"]
+MAX_CARACTERES = 1800
+MAX_PARRAFOS = 7
+
+
+class _Parrafos(HTMLParser):
+    """Junta el texto de los <p> del artículo, saltando menús, pies y anuncios."""
+    SALTAR = {"script", "style", "nav", "header", "footer", "aside", "figure", "figcaption", "form", "button", "noscript"}
+
+    def __init__(self):
+        super().__init__(convert_charrefs=True)
+        self.saltar = 0
+        self.en_article = 0
+        self.en_p = False
+        self.actual = []
+        self.todos, self.del_articulo = [], []
+        self.ld = []
+        self.en_ld = False
+
+    def handle_starttag(self, tag, attrs):
+        a = dict(attrs)
+        if tag == "script" and "ld+json" in (a.get("type") or ""):
+            self.en_ld = True
+            self.ld.append("")
+            return
+        if tag in self.SALTAR:
+            self.saltar += 1
+        elif tag == "article":
+            self.en_article += 1
+        elif tag == "p" and not self.saltar:
+            self.en_p, self.actual = True, []
+        elif tag == "br" and self.en_p:
+            self.actual.append(" ")
+
+    def handle_endtag(self, tag):
+        if tag == "script" and self.en_ld:
+            self.en_ld = False
+            return
+        if tag in self.SALTAR and self.saltar:
+            self.saltar -= 1
+        elif tag == "article" and self.en_article:
+            self.en_article -= 1
+        elif tag == "p" and self.en_p:
+            self.en_p = False
+            texto = re.sub(r"\s+", " ", "".join(self.actual)).strip()
+            if texto:
+                self.todos.append(texto)
+                if self.en_article:
+                    self.del_articulo.append(texto)
+
+    def handle_data(self, data):
+        if self.en_ld:
+            self.ld[-1] += data
+        elif self.en_p and not self.saltar:
+            self.actual.append(data)
+
+
+def _sirve(p):
+    t = normal(p)
+    return len(p) >= 70 and not any(b in t for b in BASURA)
+
+
+def _recortar_parrafos(parrafos):
+    salida, total = [], 0
+    for p in parrafos:
+        if not _sirve(p):
+            continue
+        salida.append(p)
+        total += len(p)
+        if total >= MAX_CARACTERES or len(salida) >= MAX_PARRAFOS:
+            break
+    return salida
+
+
+def _cuerpo_ld(bloques):
+    """Muchos periódicos traen el texto completo en un bloque JSON-LD (articleBody)."""
+    def buscar(x):
+        if isinstance(x, dict):
+            if isinstance(x.get("articleBody"), str) and len(x["articleBody"]) > 200:
+                return x["articleBody"]
+            for v in x.values():
+                r = buscar(v)
+                if r:
+                    return r
+        elif isinstance(x, list):
+            for v in x:
+                r = buscar(v)
+                if r:
+                    return r
+        return None
+    for bloque in bloques:
+        try:
+            texto = buscar(json.loads(bloque))
+        except (ValueError, RecursionError):
+            continue
+        if texto:
+            texto = limpiar(texto)
+            partes = re.split(r"(?<=[.!?»])\s+(?=[A-ZÁÉÍÓÚÑ¿¡«\"])", texto)
+            # agrupar oraciones en párrafos de ~3
+            return [" ".join(partes[i:i + 3]) for i in range(0, len(partes), 3)]
+    return []
+
+
+def parrafos_de_html(documento):
+    p = _Parrafos()
+    try:
+        p.feed(documento)
+    except Exception:
+        return []
+    for candidato in (_cuerpo_ld(p.ld),
+                      p.del_articulo if len(p.del_articulo) >= 2 else [],
+                      p.todos):
+        limpio = _recortar_parrafos(candidato)
+        if len(limpio) >= 2 or (limpio and len(limpio[0]) > 300):
+            return limpio
+    return []
+
+
+def es_google(n):
+    return "news.google." in n["enlace"]
+
+
+def completar_textos(notas, obtener_articulo):
+    """Baja cada artículo elegido y saca sus primeros párrafos."""
+    def una(n):
+        if n.get("cuerpo") or es_google(n):
+            return
+        try:
+            n["cuerpo"] = parrafos_de_html(obtener_articulo(n["enlace"]).decode("utf-8", "replace"))
+        except Exception:
+            n["cuerpo"] = []
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        list(ex.map(una, notas))
+
+
 # ---------------------------------------------------------------- feeds
 
 def leer_feed(datos):
@@ -104,8 +246,10 @@ def leer_feed(datos):
         if "news.google" in enlace and " - " in titulo:   # "Titular - Medio"
             titulo, _, fuente = titulo.rpartition(" - ")
         cruda = item.findtext("description") or ""
+        completo = item.findtext("{http://purl.org/rss/1.0/modules/content/}encoded") or ""
         notas.append({
             "titulo": titulo, "enlace": enlace, "resumen": limpiar(cruda),
+            "cuerpo": parrafos_de_html(completo) if completo else [],
             "fecha": leer_fecha(item.findtext("pubDate")
                                 or item.findtext("{http://purl.org/dc/elements/1.1/}date")),
             "fuente": fuente, "imagen": buscar_imagen(item, cruda),
@@ -114,9 +258,11 @@ def leer_feed(datos):
         enlace = next((l.get("href", "") for l in en.findall(f"{ATOM}link")
                        if l.get("rel", "alternate") == "alternate"), "")
         cruda = en.findtext(f"{ATOM}summary") or en.findtext(f"{ATOM}content") or ""
+        completo = en.findtext(f"{ATOM}content") or ""
         notas.append({
             "titulo": limpiar(en.findtext(f"{ATOM}title")), "enlace": enlace,
             "resumen": limpiar(cruda),
+            "cuerpo": parrafos_de_html(completo) if completo else [],
             "fecha": leer_fecha(en.findtext(f"{ATOM}updated") or en.findtext(f"{ATOM}published")),
             "fuente": fuente_feed, "imagen": buscar_imagen(en, cruda),
         })
@@ -182,7 +328,8 @@ def armar(config, obtener):
         if sec.get("solo_si_es_grande"):
             candidatas = [n for n in candidatas
                           if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
-        candidatas.sort(key=lambda n: (n["cobertura"], n["fecha"] or limite), reverse=True)
+        # a igual importancia, mejor un medio directo (de ahí se puede sacar el texto)
+        candidatas.sort(key=lambda n: (n["cobertura"], not es_google(n), n["fecha"] or limite), reverse=True)
         minimo, maximo = sec.get("minimo", 0), sec.get("maximo", 5)
         corte = sec.get("cobertura_minima", 1)
         elegidas = []
@@ -191,6 +338,13 @@ def armar(config, obtener):
                 break
             if clave(n["titulo"]) in vistas or any(len(n["palabras"] & ya) >= 3 for ya in usadas):
                 continue                        # la misma historia contada por otro medio
+            if es_google(n):
+                # Cambiarla por la misma historia contada por un medio directo, si hay
+                alterna = next((m for m in todas if not es_google(m) and len(n["palabras"] & m["palabras"]) >= 3
+                                and clave(m["titulo"]) not in vistas), None)
+                if alterna:
+                    alterna["cobertura"] = max(alterna["cobertura"], n["cobertura"])
+                    n = alterna
             vistas.add(clave(n["titulo"]))
             usadas.append(n["palabras"])
             elegidas.append(n)
@@ -213,7 +367,13 @@ def edicion(secciones):
         (mexico if secundaria in mexico else mundo).remove(secundaria)
 
     def limpia(n):
-        return None if n is None else {k: n[k] for k in ("titulo", "enlace", "resumen", "fuente", "imagen")}
+        if n is None:
+            return None
+        d = {k: n[k] for k in ("titulo", "enlace", "resumen", "fuente", "imagen")}
+        d["cuerpo"] = n.get("cuerpo") or []
+        if d["cuerpo"] and normal(d["cuerpo"][0]).startswith(normal(d["resumen"])[:60]):
+            d["resumen"] = ""                    # no repetir la entrada
+        return d
 
     return {
         "generada": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
@@ -239,11 +399,17 @@ def main():
 
         def obtener(url, que):
             return (carpeta / f"{que}.xml").read_bytes()
+
+        def obtener_articulo(url):
+            return (carpeta / "articulo.html").read_bytes()
     else:
         def obtener(url, que):
             return descargar(url)
+        obtener_articulo = descargar
 
     secciones, fallidas = armar(config, obtener)
+    completar_textos([n for l in secciones.values() for n in l], obtener_articulo)
+    con_texto = sum(1 for l in secciones.values() for n in l if n.get("cuerpo"))
     ed = edicion(secciones)
     total = sum(len(v) for k, v in ed.items() if isinstance(v, list)) + bool(ed["principal"]) + bool(ed["secundaria"])
 
@@ -275,7 +441,7 @@ def main():
     for archivo in (RAIZ / "pagina").iterdir():      # index.html e íconos
         shutil.copy(archivo, SALIDA / archivo.name)
 
-    print(f"Edición {ahora:%Y-%m-%d %H}:00 UTC: {total} notas · {len(indice)} ediciones guardadas")
+    print(f"Edición {ahora:%Y-%m-%d %H}:00 UTC: {total} notas ({con_texto} con texto) · {len(indice)} ediciones guardadas")
     for f in fallidas:
         print(f"  Fuente sin respuesta: {f}", file=sys.stderr)
     if not args.local and not total:

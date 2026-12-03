@@ -71,6 +71,7 @@
       "fuentes": [
         "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.bbci.co.uk/mundo/rss.xml",
+        "https://www.france24.com/es/rss",
         "https://rss.dw.com/xml/rss-sp-all",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
       ],
