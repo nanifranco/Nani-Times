@@ -90,6 +90,10 @@
   .cuerpo { display:grid; grid-template-columns:2fr 1fr; margin-top:16px; }
   .cuerpo > .mundo { padding-right:22px; column-count:2; column-gap:30px; column-rule:1px solid var(--suave); }
   .cuerpo > .finanzas { padding-left:22px; border-left:1px solid var(--tinta); }
+  .cuerpo > .finanzas:first-child { border:0; padding:0; grid-column:1 / -1; }
+  .cuerpo > .mundo:last-child { grid-column:1 / -1; padding-right:0; column-count:3; }
+  .cuerpo > .mundo.pocas:last-child { column-count:2; }
+  .buenas .rejilla.una { grid-template-columns:1fr; }
   .mundo h2 { column-span:all; }
   .mundo .nota { break-inside:avoid; }
   .buenas { margin-top:18px; border-top:2px solid var(--tinta); padding-top:14px; }
@@ -291,9 +295,11 @@ async function imprimir() {
   html += `<div class="portada"><div class="izq">${izq}</div><aside>${lateral}</aside></div>`;
 
   if (ed) {
-    html += `<div class="cuerpo">${seccion("Mundo", ed.mundo, "mundo")}${seccion("Finanzas", ed.finanzas, "finanzas")}</div>`;
+    const mundoClase = "mundo" + ((ed.mundo || []).length <= 2 ? " pocas" : "");
+    const cuerpo = seccion("Mundo", ed.mundo, mundoClase) + seccion("Finanzas", ed.finanzas, "finanzas");
+    if (cuerpo) html += `<div class="cuerpo">${cuerpo}</div>`;
     if (ed.buenas?.length) {
-      html += `<section class="buenas"><h2>Buenas noticias</h2><div class="rejilla">${ed.buenas.map(b => nota(b)).join("")}</div></section>`;
+      html += `<section class="buenas"><h2>Buenas noticias</h2><div class="rejilla${ed.buenas.length === 1 ? " una" : ""}">${ed.buenas.map(b => nota(b)).join("")}</div></section>`;
     }
   }
 

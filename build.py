@@ -319,51 +319,146 @@ def armar(config, obtener):
                  if m["origen"] != n["origen"] and len(n["palabras"] & m["palabras"]) >= 3}
         n["cobertura"] = len(otros)
 
-    # 3. Elegir notas por sección. El largo depende del día: entra todo lo que
-    #    estén cubriendo al menos `cobertura_minima` medios más, sin pasar de `maximo`,
-    #    y siempre al menos `minimo` (lo más importante que haya).
-    vistas, usadas, secciones = set(), [], {}
+    # 3. Candidatas por sección, sin repetir historias, ordenadas por importancia
+    vistas, usadas, candidatas = set(), [], {}
     for sec in config["secciones"]:
-        candidatas = [n for l in por_seccion[sec["id"]] for n in l]
+        lista = [n for l in por_seccion[sec["id"]] for n in l]
         if sec.get("solo_si_es_grande"):
-            candidatas = [n for n in candidatas
-                          if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
+            lista = [n for n in lista if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
+        for n in lista:
+            n["puntos"] = importancia(n, config)
         # a igual importancia, mejor un medio directo (de ahí se puede sacar el texto)
-        candidatas.sort(key=lambda n: (n["cobertura"], not es_google(n), n["fecha"] or limite), reverse=True)
-        minimo, maximo = sec.get("minimo", 0), sec.get("maximo", 5)
-        corte = sec.get("cobertura_minima", 1)
+        lista.sort(key=lambda n: (n["puntos"], not es_google(n), n["fecha"] or limite), reverse=True)
         elegidas = []
-        for n in candidatas:
-            if len(elegidas) >= maximo or (len(elegidas) >= minimo and n["cobertura"] < corte):
+        for n in lista:
+            if len(elegidas) >= 15:
                 break
             if clave(n["titulo"]) in vistas or any(len(n["palabras"] & ya) >= 3 for ya in usadas):
                 continue                        # la misma historia contada por otro medio
             if es_google(n):
-                # Cambiarla por la misma historia contada por un medio directo, si hay
                 alterna = next((m for m in todas if not es_google(m) and len(n["palabras"] & m["palabras"]) >= 3
                                 and clave(m["titulo"]) not in vistas), None)
                 if alterna:
                     alterna["cobertura"] = max(alterna["cobertura"], n["cobertura"])
+                    alterna["puntos"] = max(alterna.get("puntos", 0), n["puntos"])
                     n = alterna
             vistas.add(clave(n["titulo"]))
             usadas.append(n["palabras"])
             elegidas.append(n)
-        secciones[sec["id"]] = elegidas
+        candidatas[sec["id"]] = elegidas
+
+    # 4. El editor decide qué entra (y qué secciones salen vacías)
+    secciones = editor_ia(candidatas, config) or editor_reglas(candidatas, config)
     return secciones, fallidas
 
 
+def importancia(n, config):
+    """Puntaje de un editor por reglas: cuántos medios la cubren + temas de alto impacto - relleno."""
+    return (2 * n["cobertura"] + cuenta(n["texto"], config.get("alto_impacto", []))
+            - 3 * cuenta(n["texto"], config.get("relleno", [])))
+
+
+def editor_reglas(candidatas, config):
+    secciones = {}
+    for sec in config["secciones"]:
+        umbral, maximo = sec.get("umbral", 2), sec.get("maximo", 5)
+        secciones[sec["id"]] = [n for n in candidatas.get(sec["id"], []) if n["puntos"] >= umbral][:maximo]
+    secciones["_editor"] = "reglas"
+    return secciones
+
+
+EDITOR = """Eres el editor en jefe de un periódico personal. La lectora es una universitaria mexicana \
+que vive fuera de México y quiere estar bien informada de lo importante del mundo y de México, sin relleno. \
+Te paso las notas candidatas de hoy, agrupadas por sección. "medios" es cuántos medios distintos cubren la historia.
+
+Elige como un editor serio:
+- Entra solo lo que tiene impacto real: decisiones de gobiernos, conflictos, elecciones, desastres, \
+economía que mueve mercados o el bolsillo de la gente, ciencia o tecnología con consecuencias amplias.
+- Descarta: deportes, espectáculos, notas de servicio (tipo de cambio de hoy, clima, trámites), opinión, \
+listas y consejos, crímenes locales aislados, curiosidades, notas promocionales y cualquier cosa repetida.
+- mexico: solo noticias de importancia nacional. Si no hay, lista vacía.
+- finanzas: solo si de verdad importa (bancos centrales, inflación, aranceles, movimientos fuertes de mercados, \
+grandes empresas o crisis). Si no hay nada relevante, lista vacía.
+- buenas: máximo 2, solo si son realmente buenas noticias con sustancia. Si no, lista vacía.
+- mundo: lo importante del mundo, máximo {max_mundo}. Un día tranquilo puede tener pocas.
+- Es correcto dejar secciones vacías. Mejor poco y bueno.
+- principal: el id de la nota más importante de todas (de mexico si hubo algo grande en México).
+
+Responde SOLO con JSON: {{"principal": "id", "mexico": ["id"], "mundo": ["id"], "finanzas": ["id"], "buenas": ["id"]}} \
+con las notas de cada sección en orden de importancia.
+
+Candidatas:
+{candidatas}"""
+
+
+def editor_ia(candidatas, config):
+    """Usa un modelo de GitHub Models como editor. Si no se puede, devuelve None."""
+    import os
+    token = os.environ.get("GITHUB_TOKEN")
+    if not token:
+        return None
+    por_id, lineas = {}, []
+    for sid, lista in candidatas.items():
+        lineas.append(f"\n[{sid}]")
+        for i, n in enumerate(lista):
+            nid = f"{sid[:2]}{i}"
+            por_id[nid] = n
+            lineas.append(f"{nid} | medios: {n['cobertura'] + 1} | {n['fuente']} | {n['titulo']}"
+                          + (f" — {n['resumen'][:160]}" if n["resumen"] else ""))
+    maximos = {s["id"]: s.get("maximo", 5) for s in config["secciones"]}
+    cuerpo = json.dumps({
+        "model": config.get("modelo_editor", "openai/gpt-4.1-mini"),
+        "temperature": 0.2,
+        "response_format": {"type": "json_object"},
+        "messages": [{"role": "user", "content": EDITOR.format(
+            max_mundo=maximos.get("mundo", 10), candidatas="\n".join(lineas))}],
+    }).encode()
+    req = urllib.request.Request(
+        "https://models.github.ai/inference/chat/completions", data=cuerpo,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json",
+                 "Accept": "application/json"})
+    try:
+        with urllib.request.urlopen(req, timeout=60) as r:
+            respuesta = json.loads(r.read())
+        decision = json.loads(respuesta["choices"][0]["message"]["content"])
+    except Exception as err:
+        print(f"  Editor IA no disponible ({type(err).__name__}); uso el editor por reglas.", file=sys.stderr)
+        return None
+
+    secciones, usados = {}, set()
+    for sid, lista in candidatas.items():
+        ids = [i for i in decision.get(sid, []) if i in por_id and i not in usados and i.startswith(sid[:2])]
+        usados.update(ids)
+        secciones[sid] = [por_id[i] for i in ids][:maximos.get(sid, 5)]
+    p = decision.get("principal")
+    if p in por_id:
+        nota = por_id[p]
+        for sid in ("mexico", "mundo"):
+            if nota in secciones.get(sid, []):
+                secciones[sid].remove(nota)
+                secciones[sid].insert(0, nota)
+    if p in por_id:
+        secciones["_principal"] = por_id[p]
+    secciones["_editor"] = "ia"
+    return secciones
+
+
 def edicion(secciones):
-    """Arma la portada: si en México pasó algo grande, abre con eso.
-    La segunda noticia es la más cubierta que quede, sea de México o del mundo."""
+    """Arma la portada. La principal es la que eligió el editor (o lo más grande de México);
+    la segunda, lo más importante que quede, sea de México o del mundo."""
     mexico, mundo = secciones.get("mexico", []), secciones.get("mundo", [])
     principal = secundaria = None
-    if mexico:
+    elegida = secciones.get("_principal")
+    if elegida is not None and (elegida in mexico or elegida in mundo):
+        principal = elegida
+        (mexico if elegida in mexico else mundo).remove(elegida)
+    elif mexico:
         principal = mexico.pop(0)
     elif mundo:
         principal = mundo.pop(0)
-    resto = sorted(mexico + mundo, key=lambda n: n["cobertura"], reverse=True)
-    if resto:
-        secundaria = resto[0]
+    opciones = [l[0] for l in (mexico, mundo) if l]
+    if opciones:
+        secundaria = max(opciones, key=lambda n: n.get("puntos", 0))
         (mexico if secundaria in mexico else mundo).remove(secundaria)
 
     def limpia(n):
@@ -383,6 +478,7 @@ def edicion(secciones):
         "mundo": [limpia(n) for n in mundo],
         "finanzas": [limpia(n) for n in secciones.get("finanzas", [])],
         "buenas": [limpia(n) for n in secciones.get("buenas", [])],
+        "editor": secciones.get("_editor"),
     }
 
 
@@ -408,8 +504,9 @@ def main():
         obtener_articulo = descargar
 
     secciones, fallidas = armar(config, obtener)
-    completar_textos([n for l in secciones.values() for n in l], obtener_articulo)
-    con_texto = sum(1 for l in secciones.values() for n in l if n.get("cuerpo"))
+    listas = [l for k, l in secciones.items() if not k.startswith("_")]
+    completar_textos([n for l in listas for n in l], obtener_articulo)
+    con_texto = sum(1 for l in listas for n in l if n.get("cuerpo"))
     ed = edicion(secciones)
     total = sum(len(v) for k, v in ed.items() if isinstance(v, list)) + bool(ed["principal"]) + bool(ed["secundaria"])
 
@@ -441,7 +538,7 @@ def main():
     for archivo in (RAIZ / "pagina").iterdir():      # index.html e íconos
         shutil.copy(archivo, SALIDA / archivo.name)
 
-    print(f"Edición {ahora:%Y-%m-%d %H}:00 UTC: {total} notas ({con_texto} con texto) · {len(indice)} ediciones guardadas")
+    print(f"Edición {ahora:%Y-%m-%d %H}:00 UTC: {total} notas ({con_texto} con texto, editor: {secciones.get('_editor')}) · {len(indice)} ediciones guardadas")
     for f in fallidas:
         print(f"  Fuente sin respuesta: {f}", file=sys.stderr)
     if not args.local and not total:

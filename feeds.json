@@ -1,4 +1,5 @@
 {
+  "modelo_editor": "openai/gpt-4.1-mini",
   "horas_maximas": 36,
   "evitar": [
     "futbol",
@@ -21,6 +22,80 @@
     "influencer",
     "celebridad",
     "receta"
+  ],
+  "relleno": [
+    "como hacer",
+    "consejos",
+    "trucos",
+    "los mejores",
+    "las mejores",
+    "que es ",
+    "que significa",
+    "asi puedes",
+    "precio del dolar hoy",
+    "tipo de cambio hoy",
+    "clima hoy",
+    "pronostico del clima",
+    "horario",
+    "opinion",
+    "columna",
+    "lo que debes saber de",
+    "video:",
+    "fotos:",
+    "galeria",
+    "quiz",
+    "ranking",
+    "oferta",
+    "descuento",
+    "black friday",
+    "promocion"
+  ],
+  "alto_impacto": [
+    "muert",
+    "victimas",
+    "guerra",
+    "ataque",
+    "bombarde",
+    "invasion",
+    "alto el fuego",
+    "tregua",
+    "eleccion",
+    "presidente",
+    "presidenta",
+    "primer ministro",
+    "gobierno",
+    "congreso",
+    "senado",
+    "suprema corte",
+    "reforma",
+    "ley ",
+    "sismo",
+    "terremoto",
+    "huracan",
+    "inundacion",
+    "incendio forestal",
+    "pandemia",
+    "epidemia",
+    "brote",
+    "banco central",
+    "tasa de interes",
+    "inflacion",
+    "recesion",
+    "arancel",
+    "bolsa",
+    "desplome",
+    "record",
+    "crisis",
+    "acuerdo",
+    "tratado",
+    "sancion",
+    "onu",
+    "otan",
+    "cumbre",
+    "renuncia",
+    "detenido",
+    "golpe de estado",
+    "protesta"
   ],
   "secciones": [
     {
@@ -61,9 +136,8 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
         "https://animalpolitico.com/feed"
       ],
-      "minimo": 0,
       "maximo": 4,
-      "cobertura_minima": 2
+      "umbral": 2
     },
     {
       "id": "mundo",
@@ -75,9 +149,8 @@
         "https://rss.dw.com/xml/rss-sp-all",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
       ],
-      "minimo": 4,
-      "maximo": 12,
-      "cobertura_minima": 1
+      "maximo": 10,
+      "umbral": 3
     },
     {
       "id": "finanzas",
@@ -87,9 +160,8 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
         "https://expansion.mx/rss"
       ],
-      "minimo": 1,
-      "maximo": 6,
-      "cobertura_minima": 1
+      "maximo": 4,
+      "umbral": 4
     },
     {
       "id": "buenas",
@@ -99,9 +171,8 @@
         "https://www.goodnewsnetwork.org/feed/",
         "https://reasonstobecheerful.world/feed/"
       ],
-      "minimo": 2,
       "maximo": 2,
-      "cobertura_minima": 0
+      "umbral": -99
     }
   ]
 }
