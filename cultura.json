@@ -1,79 +1,309 @@
 {
-  "palabras": [
-    {"titulo": "Mecatrónica", "texto": "La inventó en 1969 el ingeniero Tetsuro Mori, de la empresa japonesa Yaskawa Electric, juntando «mecánica» y «electrónica» para describir máquinas controladas por circuitos. Yaskawa llegó a registrarla como marca, pero la liberó en los ochenta para que se usara libremente. Hoy nombra una carrera entera."},
-    {"titulo": "Salario", "texto": "Viene del latín salarium, emparentado con sal. Se repite mucho que a los soldados romanos se les pagaba en sal; los historiadores dudan de esa versión, quizá era dinero para comprar sal, pero el parentesco entre la palabra y la sal sí es real. De ahí también viene la expresión de que alguien «no vale su sal»."},
-    {"titulo": "Algoritmo", "texto": "Viene del nombre de al-Juarismi, un matemático persa del siglo IX que trabajó en la Casa de la Sabiduría de Bagdad. Su libro sobre cálculo con números indios ayudó a llevar a Europa la numeración que usamos hoy. De otro de sus libros, «al-yabr», viene la palabra «álgebra»."},
-    {"titulo": "Ojalá", "texto": "Viene del árabe hispánico law šá lláh, «si Dios quiere». Es una de las más de cuatro mil palabras que el español heredó del árabe tras casi ocho siglos de Al-Ándalus, como almohada, aceite, azúcar, alcalde o ajedrez. Muchas empiezan con «al», el artículo árabe."},
-    {"titulo": "Sincero", "texto": "Circula la historia de que viene de «sin cera», por escultores que no tapaban con cera las grietas del mármol. Es falsa: viene del latín sincerus, «puro, sin mezcla». Es un ejemplo de etimología popular, una explicación bonita que la gente inventa después para una palabra."},
-    {"titulo": "Nostalgia", "texto": "La inventó en 1688 el médico suizo Johannes Hofer, uniendo dos palabras griegas: nóstos, «regreso a casa», y álgos, «dolor». La usó para describir una enfermedad que veía en soldados suizos que servían lejos de su tierra. Durante siglos se consideró un padecimiento médico; hoy solo nombra un sentimiento."},
-    {"titulo": "Tlapalería", "texto": "Viene del náhuatl tlapalli, «color». Las tlapalerías eran originalmente tiendas donde se vendían pinturas y tintes; con el tiempo empezaron a vender también clavos, herramientas y material de construcción. Es una palabra casi exclusivamente mexicana: en otros países dicen ferretería."},
-    {"titulo": "Escrúpulo", "texto": "Viene del latín scrupulus, una piedrita puntiaguda que se metía en la sandalia y obligaba a detenerse a sacarla. De ahí pasó a nombrar esa pequeña duda moral que no te deja seguir en paz. También era una unidad de peso muy pequeña que usaban los boticarios."},
-    {"titulo": "Candidato", "texto": "Viene del latín candidatus, «vestido de blanco». En Roma, quienes aspiraban a un cargo público usaban una toga blanqueada con greda para destacar entre la multitud y mostrar que eran personas limpias. De la misma raíz, candidus, viene «cándido»."},
-    {"titulo": "Aguacate", "texto": "Viene del náhuatl ahuacatl, una palabra que también se usaba para referirse a los testículos, probablemente por la forma del fruto y porque crecen en pares. Los españoles la adaptaron como aguacate; en Sudamérica se le dice palta, una palabra de origen quechua."},
-    {"titulo": "Vandalismo", "texto": "Los vándalos fueron un pueblo germánico que saqueó Roma en el año 455. Pero la palabra «vandalismo» se inventó mucho después, en 1794, cuando el obispo francés Henri Grégoire la usó para denunciar la destrucción de obras de arte durante la Revolución francesa."},
-    {"titulo": "Dinero", "texto": "Viene del latín denarius, una moneda de plata romana que originalmente valía diez ases (de deni, «de diez en diez»). El denario circuló durante siglos por todo el Mediterráneo, y su nombre sobrevive en el «dinar», la moneda de varios países árabes."},
-    {"titulo": "Museo", "texto": "Viene del griego mouseion, «lugar de las musas», las diosas de las artes y las ciencias. El más famoso de la Antigüedad fue el Museo de Alejandría, que no exhibía objetos: era un centro de investigación donde vivían y trabajaban sabios, junto a la gran biblioteca."},
-    {"titulo": "Zócalo", "texto": "Un zócalo es la base de un monumento. En 1843 Antonio López de Santa Anna mandó construir un monumento a la Independencia en la Plaza de Armas de la Ciudad de México, pero solo se terminó la base. La gente empezó a llamar a la plaza «el zócalo», y el nombre se extendió a las plazas principales de muchas ciudades mexicanas."},
-    {"titulo": "Cine", "texto": "Es la abreviatura de cinematógrafo, el aparato de los hermanos Lumière, que combina dos palabras griegas: kínema, «movimiento», y graphein, «escribir». Literalmente, el cine es escribir con movimiento. De la misma raíz viene «cinética», la energía del movimiento."},
-    {"titulo": "Huracán", "texto": "Viene del taíno, la lengua de los pueblos del Caribe que encontró Colón, y fue de las primeras palabras americanas que entraron al español y de ahí a otros idiomas, como el inglés hurricane. Los mayas tenían a Huracán, un dios del viento y la tormenta que aparece en el Popol Vuh."},
-    {"titulo": "Robot", "texto": "Viene del checo robota, «trabajo forzado». La usó por primera vez el escritor Karel Čapek en su obra de teatro «R.U.R.» (1920), sobre obreros artificiales que terminan rebelándose; la idea de la palabra fue de su hermano Josef. Antes de existir en las fábricas, el robot existió en un escenario."}
-  ],
-
-  "obras": [
-    {"titulo": "Las meninas · Diego Velázquez, 1656", "texto": "Parece un retrato de la infanta Margarita con sus damas, pero el pintor se incluyó a sí mismo trabajando en un lienzo enorme, y en un espejo al fondo se reflejan los reyes. ¿Qué está pintando Velázquez? ¿Dónde estamos parados nosotros? Es uno de los cuadros más analizados de la historia por cómo juega con quién mira a quién. Está en el Museo del Prado."},
-    {"titulo": "La noche estrellada · Vincent van Gogh, 1889", "texto": "Van Gogh la pintó en el asilo de Saint-Rémy, en Francia, donde se internó voluntariamente. Es la vista desde su ventana, pero la pintó de día y de memoria, añadiendo un pueblo y un ciprés que no estaban ahí. Él la consideraba un fracaso. En vida vendió muy pocas obras; hoy es una de las pinturas más reproducidas del mundo."},
-    {"titulo": "Guernica · Pablo Picasso, 1937", "texto": "En abril de 1937, durante la Guerra Civil española, aviones alemanes aliados de Franco bombardearon el pueblo vasco de Guernica. Picasso pintó en pocas semanas este mural de casi ocho metros, solo en blanco, negro y grises, como una foto de periódico. Pidió que no volviera a España hasta que hubiera democracia: llegó en 1981 y hoy está en el Museo Reina Sofía."},
-    {"titulo": "Cien años de soledad · Gabriel García Márquez, 1967", "texto": "Cuenta siete generaciones de la familia Buendía en Macondo, un pueblo donde lo mágico se narra con la misma naturalidad que lo cotidiano: es el realismo mágico. García Márquez la escribió en la Ciudad de México, donde vivía; dijo que su familia sobrevivió esos meses empeñando cosas. Ha vendido decenas de millones de ejemplares."},
-    {"titulo": "Don Quijote de la Mancha · Miguel de Cervantes, 1605 y 1615", "texto": "Un hidalgo lee tantos libros de caballería que enloquece y sale a ser caballero andante con su escudero Sancho Panza. Empezó como parodia de esos libros y terminó siendo considerada la primera novela moderna: personajes que cambian, que dudan y que, en la segunda parte, saben que alguien escribió un libro sobre ellos."},
-    {"titulo": "Novena Sinfonía · Ludwig van Beethoven, 1824", "texto": "Beethoven la compuso casi completamente sordo. Fue la primera gran sinfonía en incluir un coro, que canta la «Oda a la alegría» de Friedrich Schiller sobre la fraternidad humana. Se cuenta que, en el estreno, alguien tuvo que voltearlo para que viera al público aplaudir. Hoy su melodía es el himno de la Unión Europea."},
-    {"titulo": "El ciudadano Kane · Orson Welles, 1941", "texto": "Welles tenía 25 años cuando la dirigió y protagonizó. Cuenta la vida de un magnate de la prensa a partir de su última palabra, «Rosebud». El fotógrafo Gregg Toland usó foco profundo para que todo el cuadro estuviera nítido, y los decorados tenían techos, algo raro entonces, para filmar desde ángulos muy bajos. Durante décadas encabezó las listas de las mejores películas de la historia."},
-    {"titulo": "Los olvidados · Luis Buñuel, 1950", "texto": "Buñuel, español exiliado en México, retrató a niños de la calle en los barrios pobres de la Ciudad de México sin sentimentalismo. En su estreno causó escándalo y estuvo a punto de retirarse de cartelera, pero en 1951 ganó el premio a mejor director en Cannes. En 2003 la UNESCO la inscribió en el registro Memoria del Mundo."},
-    {"titulo": "La Gioconda · Leonardo da Vinci, hacia 1503-1519", "texto": "Leonardo trabajó en ella durante años y nunca se la entregó a quien la encargó. Su técnica, el sfumato, difumina los contornos sin líneas marcadas, y por eso la sonrisa parece cambiar según dónde mires. Se volvió una celebridad mundial en 1911, cuando un empleado del Louvre, Vincenzo Peruggia, la robó; apareció dos años después en Florencia."},
-    {"titulo": "La Odisea · Homero, siglo VIII a. C.", "texto": "Narra los diez años que tarda Ulises en volver a su isla, Ítaca, tras la guerra de Troya: el cíclope, las sirenas, la hechicera Circe, mientras su esposa Penélope resiste a los pretendientes tejiendo y destejiendo un sudario. Es una de las obras fundadoras de la literatura occidental, y de su nombre viene la palabra «odisea»."},
-    {"titulo": "Metrópolis · Fritz Lang, 1927", "texto": "Una ciudad futurista donde los ricos viven en rascacielos y los obreros manejan máquinas en el subsuelo. Su diseño de arte, su robot María y sus efectos con espejos (el proceso Schüfftan) influyeron en casi toda la ciencia ficción posterior, de «Blade Runner» a «Star Wars». Durante décadas se perdió casi un cuarto de la película, hasta que en 2008 apareció una copia casi completa en Buenos Aires."},
-    {"titulo": "Las dos Fridas · Frida Kahlo, 1939", "texto": "Kahlo la pintó cuando se divorciaba de Diego Rivera. Dos versiones de ella se toman de la mano: una con vestido victoriano europeo y otra con traje de tehuana, unidas por una arteria que sale de sus corazones expuestos. Es uno de sus pocos cuadros de gran formato y está en el Museo de Arte Moderno de la Ciudad de México."},
-    {"titulo": "1984 · George Orwell, 1949", "texto": "Imagina un Estado que vigila todo, reescribe el pasado y reduce el idioma para que sea imposible pensar contra el poder. De ahí vienen expresiones que usamos hasta hoy: el Gran Hermano, la neolengua, el doblepensar (creer dos cosas contradictorias a la vez) o lo «orwelliano». Orwell la escribió ya enfermo, en una isla escocesa."},
-    {"titulo": "La gran ola de Kanagawa · Katsushika Hokusai, hacia 1831", "texto": "Es un grabado en madera, hecho para imprimirse miles de veces y venderse barato. Una ola enorme está a punto de caer sobre tres barcas, y al fondo el monte Fuji se ve diminuto. Cuando Japón se abrió al comercio, estas estampas llegaron a Europa e influyeron en Van Gogh, Monet y Debussy: a esa fiebre se le llamó japonismo."},
-    {"titulo": "Rayuela · Julio Cortázar, 1963", "texto": "Al inicio, Cortázar propone un «tablero de dirección»: puedes leer la novela de corrido hasta el capítulo 56, o saltando entre capítulos en otro orden que él indica, como en el juego de la rayuela. Cuenta la historia de Horacio Oliveira y la Maga entre París y Buenos Aires, y fue una de las novelas centrales del boom latinoamericano."},
-    {"titulo": "Sgt. Pepper's Lonely Hearts Club Band · The Beatles, 1967", "texto": "Los Beatles ya no daban conciertos, así que usaron el estudio como instrumento: grabaron en máquinas de cuatro pistas, mezclando pistas entre sí para sumar más sonidos, con orquesta, cintas al revés y sonidos de animales. Su portada, con decenas de personajes famosos, es de las más imitadas. Ayudó a que el álbum se pensara como obra completa y no como una colección de sencillos."},
-    {"titulo": "El jardín de las delicias · El Bosco, hacia 1490-1510", "texto": "Es un tríptico: a la izquierda el paraíso, al centro un jardín lleno de figuras desnudas, frutas gigantes y criaturas extrañas, y a la derecha un infierno de pesadilla con instrumentos musicales usados como tortura. Cerrado, muestra el mundo en su creación en tonos grises. Cinco siglos después sigue sin una interpretación definitiva. Está en el Museo del Prado."}
-  ],
-
-  "conceptos": [
-    {"titulo": "Costo de oportunidad", "texto": "Es lo que dejas de ganar por elegir una opción en lugar de la mejor alternativa. Si usas tus ahorros para un viaje, el costo no es solo el dinero: es lo que ese dinero habría ganado invertido. Los economistas dicen que el verdadero precio de algo es aquello a lo que renuncias para tenerlo."},
-    {"titulo": "Interés compuesto", "texto": "Es cuando los intereses que gana tu dinero también generan intereses. Si inviertes 1,000 pesos al 10 % anual, el primer año ganas 100, pero el segundo ganas 110, porque ahora el 10 % se calcula sobre 1,100. Con el tiempo la curva se dispara: a ese ritmo, el dinero se duplica en poco más de siete años. Funciona igual, pero en tu contra, con las deudas de tarjeta."},
-    {"titulo": "Inflación", "texto": "Es el aumento generalizado de los precios con el tiempo, que hace que el mismo dinero alcance para menos. Un poco de inflación se considera normal; por eso bancos centrales como el Banco de México buscan mantenerla alrededor del 3 % anual. Cuando se descontrola, como en la Alemania de 1923, los precios pueden duplicarse en días."},
-    {"titulo": "Falacia ad hominem", "texto": "Es atacar a la persona en vez de a su argumento: «no le hagas caso sobre economía, si ni terminó la carrera». Que alguien sea antipático, incoherente o no tenga títulos no hace falso lo que dice. Es una de las trampas más comunes en debates y reconocerla ayuda a discutir mejor."},
-    {"titulo": "La navaja de Ockham", "texto": "Es un principio atribuido al fraile inglés Guillermo de Ockham, del siglo XIV: entre dos explicaciones que explican igual de bien algo, conviene preferir la que necesita menos suposiciones. No dice que lo simple siempre sea verdad, sino que no hay que agregar complicaciones sin necesidad. Se usa en ciencia, medicina y en la vida diaria."},
-    {"titulo": "Sesgo de confirmación", "texto": "Es la tendencia a buscar, recordar y creer más la información que confirma lo que ya pensamos, e ignorar la que lo contradice. Una forma de combatirlo es preguntarse a propósito: ¿qué evidencia me haría cambiar de opinión?"},
-    {"titulo": "El dilema del prisionero", "texto": "Dos detenidos no pueden comunicarse. Si ninguno delata al otro, ambos reciben una pena corta; si uno delata y el otro calla, el que delata sale libre y el otro recibe una pena larga; si ambos se delatan, los dos reciben una pena media. Lo racional para cada uno es delatar, aunque así los dos terminan peor que si cooperaran. Explica por qué cuesta tanto cooperar en carreras armamentistas, guerras de precios o el cambio climático."},
-    {"titulo": "Falsabilidad", "texto": "El filósofo Karl Popper propuso en 1934 que una teoría es científica solo si se puede demostrar falsa con algún experimento. «Todos los cisnes son blancos» es científica porque basta un cisne negro para refutarla. En cambio, una afirmación que se acomoda a cualquier resultado, como un horóscopo vago, no puede comprobarse ni refutarse."},
-    {"titulo": "Retroalimentación", "texto": "Un sistema con retroalimentación mide su propia salida y la usa para corregirse, como un termostato que enciende la calefacción cuando la temperatura baja. La negativa estabiliza; la positiva amplifica: el chillido de un micrófono cerca de una bocina, o una estampida en la bolsa de valores."},
-    {"titulo": "Entropía", "texto": "En física, mide cuántas formas distintas hay de acomodar las partes de un sistema sin que cambie cómo se ve desde fuera. La segunda ley de la termodinámica dice que, en un sistema aislado, la entropía tiende a aumentar: el café se enfría, el hielo se derrite, el cuarto se desordena solo. Es una de las razones por las que el tiempo parece ir en una sola dirección."},
-    {"titulo": "La tragedia de los comunes", "texto": "El ecólogo Garrett Hardin la popularizó en 1968: cuando un recurso es de todos, como un pastizal o un banco de peces, cada quien tiene incentivos para usarlo de más, y entre todos lo agotan. Pero en 2009 Elinor Ostrom ganó el Nobel de Economía por mostrar que muchas comunidades lo evitan con reglas propias, vigilancia y confianza."},
-    {"titulo": "Oferta y demanda", "texto": "Cuando algo escasea y mucha gente lo quiere, su precio sube; cuando sobra y pocos lo buscan, baja. El precio funciona como una señal: avisa a los productores qué conviene fabricar y a los consumidores qué conviene comprar. Por eso los boletos de un concierto agotado se revenden caros, y las fresas fuera de temporada cuestan más."},
-    {"titulo": "Separación de poderes", "texto": "El pensador francés Montesquieu la planteó en 1748 en «El espíritu de las leyes»: para evitar la tiranía, el poder debe dividirse en tres ramas que se vigilen entre sí. El Ejecutivo gobierna, el Legislativo hace las leyes y el Judicial las interpreta. La mayoría de las constituciones modernas, incluida la mexicana, se basan en esa idea."},
-    {"titulo": "Poder blando", "texto": "El politólogo Joseph Nye acuñó en 1990 el término soft power: la capacidad de un país de influir en otros por atracción y no por fuerza o dinero. Su cultura, sus valores y su prestigio hacen que otros quieran lo que él quiere. Corea del Sur es un ejemplo de manual: el k-pop, los k-dramas y el cine coreano han multiplicado su influencia en el mundo."},
-    {"titulo": "Efecto Streisand", "texto": "Es cuando intentar ocultar o censurar algo termina dándole mucha más difusión. Se llama así porque en 2003 Barbra Streisand demandó a un fotógrafo para que quitara de internet una foto aérea de su casa; antes de la demanda, casi nadie la había visto, y después la vieron cientos de miles de personas."},
-    {"titulo": "Ventaja comparativa", "texto": "El economista David Ricardo la explicó en 1817 con un ejemplo de Inglaterra y Portugal, vino y paño. Aunque un país sea mejor que otro produciendo todo, a ambos les conviene especializarse en lo que hacen relativamente mejor y comerciar. Es la base teórica de los tratados de libre comercio, como el que México tiene con Estados Unidos y Canadá."},
-    {"titulo": "La cuarta pared", "texto": "En el teatro, el escenario tiene tres paredes; la cuarta es la invisible que lo separa del público. «Romper la cuarta pared» es cuando un personaje le habla directamente al espectador, como en «Fleabag», «Deadpool» o «Ferris Bueller». Es un recurso viejo: ya los apartes del teatro de Shakespeare le hablaban al público."},
-    {"titulo": "Efecto Dunning-Kruger", "texto": "En 1999 los psicólogos David Dunning y Justin Kruger publicaron que quienes tienen poca habilidad en algo tienden a sobreestimar cuánto saben, en parte porque no tienen los conocimientos para notar sus propios errores. Se ha exagerado mucho en internet, y otros estudios discuten su tamaño, pero la idea central es útil: saber un poco puede dar más confianza que saber mucho."}
-  ],
-
-  "personajes": [
-    {"titulo": "Hipatia de Alejandría", "texto": "Matemática, astrónoma y filósofa que vivió en Alejandría hacia el año 400. Dirigió una escuela de filosofía neoplatónica y comentó obras de matemáticos como Diofanto. En el 415 fue asesinada por una turba de cristianos en medio de conflictos políticos y religiosos de la ciudad. Se convirtió en símbolo de la ciencia y del pensamiento libre."},
-    {"titulo": "Marie Curie", "texto": "Nació en Varsovia en 1867 y se mudó a París para poder estudiar, algo casi imposible para una mujer en Polonia. Descubrió con su esposo Pierre el polonio y el radio, y acuñó el término «radiactividad». Es la única persona que ha ganado el Nobel en dos ciencias distintas: Física en 1903 y Química en 1911. Sus cuadernos siguen siendo radiactivos y se consultan con protección."},
-    {"titulo": "Nezahualcóyotl", "texto": "Fue tlatoani de Texcoco en el siglo XV, aliado de los mexicas. Se le recuerda como poeta y filósofo, aunque los historiadores discuten cuántos de los poemas atribuidos a él son realmente suyos. También fue ingeniero: dirigió la construcción de un gran albarradón, un dique de varios kilómetros para separar el agua dulce de la salada del lago y proteger Tenochtitlan de inundaciones."},
-    {"titulo": "Alan Turing", "texto": "Matemático británico que en 1936 imaginó una máquina teórica capaz de ejecutar cualquier cálculo con reglas simples: la base de la computación moderna. En la Segunda Guerra Mundial ayudó a descifrar los códigos de la máquina Enigma de los nazis. Propuso una prueba para saber si una máquina puede pensar, el test de Turing. Fue condenado en 1952 por ser homosexual y murió en 1954; el Reino Unido lo indultó en 2013."},
-    {"titulo": "Leona Vicario", "texto": "Nació en la Ciudad de México en 1789 en una familia rica y puso su fortuna al servicio de la Independencia: compraba armas, pasaba información a los insurgentes y escribía en sus periódicos. Fue capturada, escapó y siguió en la lucha. Se le considera una de las primeras periodistas de México. Cuando murió, en 1842, se le hizo un funeral de Estado."},
-    {"titulo": "Akira Kurosawa", "texto": "Director japonés. «Rashomon» (1950), que cuenta un crimen desde cuatro versiones contradictorias, ganó el León de Oro en Venecia y abrió el cine japonés al mundo; de ahí viene el término «efecto Rashomon». «Los siete samuráis» (1954) se rehízo como western en «Los siete magníficos», y «La fortaleza escondida» influyó en «Star Wars»."},
-    {"titulo": "Rosalind Franklin", "texto": "Química británica experta en difracción de rayos X. En 1952 su equipo obtuvo la «Fotografía 51», que mostraba la estructura en hélice del ADN. James Watson la vio sin que ella lo supiera, y con Francis Crick publicó el modelo de la doble hélice en 1953. Franklin murió de cáncer en 1958; el Nobel de 1962 fue para Watson, Crick y Maurice Wilkins, y su aporte tardó décadas en reconocerse."},
-    {"titulo": "Confucio", "texto": "Pensador chino que vivió entre 551 y 479 a. C. Enseñó que una sociedad ordenada nace del respeto a los padres, el estudio y gobernantes virtuosos que dan el ejemplo. Sus discípulos reunieron sus dichos en las «Analectas». Su influencia marcó por siglos a China, Corea y Japón: la dinastía Joseon fundó en Seúl Sungkyunkwan para formar funcionarios en el confucianismo."},
-    {"titulo": "Ibn Battuta", "texto": "Viajero marroquí que en 1325, a los 21 años, salió de Tánger para peregrinar a La Meca y no volvió en casi 30 años. Recorrió el norte de África, Medio Oriente, la India, el sudeste asiático y China, y cruzó el Sahara hasta Malí: unos 120 mil kilómetros, mucho más que Marco Polo. Al regresar dictó sus memorias, conocidas como la «Rihla»."},
-    {"titulo": "Luis Barragán", "texto": "Arquitecto nacido en Guadalajara en 1902. Su arquitectura combina muros lisos de colores intensos (rosa mexicano, amarillo, morado), agua, luz y silencio, inspirada en haciendas, conventos y pueblos mexicanos. En 1980 ganó el Premio Pritzker, el más importante de la arquitectura. Su casa-estudio en Tacubaya es Patrimonio de la Humanidad desde 2004."},
-    {"titulo": "Tim Berners-Lee", "texto": "Físico británico que en 1989, trabajando en el CERN, en Suiza, propuso un sistema para compartir documentos enlazados entre computadoras: la World Wide Web. Creó el primer navegador, el primer servidor y el lenguaje HTML. Decidió no patentarla para que cualquiera pudiera usarla gratis, y por eso creció tan rápido. Internet ya existía; él inventó la web que corre encima."},
-    {"titulo": "Wangari Maathai", "texto": "Bióloga keniana, la primera mujer de África oriental y central en obtener un doctorado. En 1977 fundó el Movimiento Cinturón Verde, que organizó a mujeres rurales para plantar árboles contra la deforestación: han plantado decenas de millones. En 2004 se convirtió en la primera mujer africana en ganar el Nobel de la Paz."},
-    {"titulo": "Simón Bolívar", "texto": "Nacido en Caracas en 1783, encabezó las guerras de independencia de lo que hoy son Venezuela, Colombia, Ecuador, Perú, Panamá y Bolivia, que lleva su nombre. Soñaba con una gran confederación hispanoamericana y fundó la Gran Colombia, que se fragmentó poco antes de su muerte en 1830. Se le conoce como el Libertador."},
-    {"titulo": "Hedy Lamarr", "texto": "Actriz austriaca de Hollywood en los años treinta y cuarenta, considerada en su tiempo una de las mujeres más bellas del cine. En sus ratos libres inventaba. En 1942 patentó con el compositor George Antheil un sistema de salto de frecuencia para que los torpedos no pudieran ser interferidos. La idea se usó décadas después y es antecesora de tecnologías como el wifi y el bluetooth."}
-  ]
+ "palabras": [
+  {
+   "titulo": "Mecatrónica",
+   "texto": "La inventó en 1969 el ingeniero Tetsuro Mori, de la empresa japonesa Yaskawa Electric, juntando «mecánica» y «electrónica» para describir máquinas controladas por circuitos. Yaskawa llegó a registrarla como marca, pero la liberó en los ochenta para que se usara libremente. Hoy nombra una carrera entera."
+  },
+  {
+   "titulo": "Salario",
+   "texto": "Viene del latín salarium, emparentado con sal. Se repite mucho que a los soldados romanos se les pagaba en sal; los historiadores dudan de esa versión, quizá era dinero para comprar sal, pero el parentesco entre la palabra y la sal sí es real. De ahí también viene la expresión de que alguien «no vale su sal»."
+  },
+  {
+   "titulo": "Algoritmo",
+   "texto": "Viene del nombre de al-Juarismi, un matemático persa del siglo IX que trabajó en la Casa de la Sabiduría de Bagdad. Su libro sobre cálculo con números indios ayudó a llevar a Europa la numeración que usamos hoy. De otro de sus libros, «al-yabr», viene la palabra «álgebra»."
+  },
+  {
+   "titulo": "Ojalá",
+   "texto": "Viene del árabe hispánico law šá lláh, «si Dios quiere». Es una de las más de cuatro mil palabras que el español heredó del árabe tras casi ocho siglos de Al-Ándalus, como almohada, aceite, azúcar, alcalde o ajedrez. Muchas empiezan con «al», el artículo árabe."
+  },
+  {
+   "titulo": "Sincero",
+   "texto": "Circula la historia de que viene de «sin cera», por escultores que no tapaban con cera las grietas del mármol. Es falsa: viene del latín sincerus, «puro, sin mezcla». Es un ejemplo de etimología popular, una explicación bonita que la gente inventa después para una palabra."
+  },
+  {
+   "titulo": "Nostalgia",
+   "texto": "La inventó en 1688 el médico suizo Johannes Hofer, uniendo dos palabras griegas: nóstos, «regreso a casa», y álgos, «dolor». La usó para describir una enfermedad que veía en soldados suizos que servían lejos de su tierra. Durante siglos se consideró un padecimiento médico; hoy solo nombra un sentimiento."
+  },
+  {
+   "titulo": "Tlapalería",
+   "texto": "Viene del náhuatl tlapalli, «color». Las tlapalerías eran originalmente tiendas donde se vendían pinturas y tintes; con el tiempo empezaron a vender también clavos, herramientas y material de construcción. Es una palabra casi exclusivamente mexicana: en otros países dicen ferretería."
+  },
+  {
+   "titulo": "Escrúpulo",
+   "texto": "Viene del latín scrupulus, una piedrita puntiaguda que se metía en la sandalia y obligaba a detenerse a sacarla. De ahí pasó a nombrar esa pequeña duda moral que no te deja seguir en paz. También era una unidad de peso muy pequeña que usaban los boticarios."
+  },
+  {
+   "titulo": "Candidato",
+   "texto": "Viene del latín candidatus, «vestido de blanco». En Roma, quienes aspiraban a un cargo público usaban una toga blanqueada con greda para destacar entre la multitud y mostrar que eran personas limpias. De la misma raíz, candidus, viene «cándido»."
+  },
+  {
+   "titulo": "Aguacate",
+   "texto": "Viene del náhuatl ahuacatl, una palabra que también se usaba para referirse a los testículos, probablemente por la forma del fruto y porque crecen en pares. Los españoles la adaptaron como aguacate; en Sudamérica se le dice palta, una palabra de origen quechua."
+  },
+  {
+   "titulo": "Vandalismo",
+   "texto": "Los vándalos fueron un pueblo germánico que saqueó Roma en el año 455. Pero la palabra «vandalismo» se inventó mucho después, en 1794, cuando el obispo francés Henri Grégoire la usó para denunciar la destrucción de obras de arte durante la Revolución francesa."
+  },
+  {
+   "titulo": "Dinero",
+   "texto": "Viene del latín denarius, una moneda de plata romana que originalmente valía diez ases (de deni, «de diez en diez»). El denario circuló durante siglos por todo el Mediterráneo, y su nombre sobrevive en el «dinar», la moneda de varios países árabes."
+  },
+  {
+   "titulo": "Museo",
+   "texto": "Viene del griego mouseion, «lugar de las musas», las diosas de las artes y las ciencias. El más famoso de la Antigüedad fue el Museo de Alejandría, que no exhibía objetos: era un centro de investigación donde vivían y trabajaban sabios, junto a la gran biblioteca."
+  },
+  {
+   "titulo": "Zócalo",
+   "texto": "Un zócalo es la base de un monumento. En 1843 Antonio López de Santa Anna mandó construir un monumento a la Independencia en la Plaza de Armas de la Ciudad de México, pero solo se terminó la base. La gente empezó a llamar a la plaza «el zócalo», y el nombre se extendió a las plazas principales de muchas ciudades mexicanas."
+  },
+  {
+   "titulo": "Cine",
+   "texto": "Es la abreviatura de cinematógrafo, el aparato de los hermanos Lumière, que combina dos palabras griegas: kínema, «movimiento», y graphein, «escribir». Literalmente, el cine es escribir con movimiento. De la misma raíz viene «cinética», la energía del movimiento."
+  },
+  {
+   "titulo": "Huracán",
+   "texto": "Viene del taíno, la lengua de los pueblos del Caribe que encontró Colón, y fue de las primeras palabras americanas que entraron al español y de ahí a otros idiomas, como el inglés hurricane. Los mayas tenían a Huracán, un dios del viento y la tormenta que aparece en el Popol Vuh."
+  },
+  {
+   "titulo": "Robot",
+   "texto": "Viene del checo robota, «trabajo forzado». La usó por primera vez el escritor Karel Čapek en su obra de teatro «R.U.R.» (1920), sobre obreros artificiales que terminan rebelándose; la idea de la palabra fue de su hermano Josef. Antes de existir en las fábricas, el robot existió en un escenario."
+  }
+ ],
+ "obras": [
+  {
+   "titulo": "Las meninas · Diego Velázquez, 1656",
+   "texto": "Parece un retrato de la infanta Margarita con sus damas, pero el pintor se incluyó a sí mismo trabajando en un lienzo enorme, y en un espejo al fondo se reflejan los reyes. ¿Qué está pintando Velázquez? ¿Dónde estamos parados nosotros? Es uno de los cuadros más analizados de la historia por cómo juega con quién mira a quién. Está en el Museo del Prado."
+  },
+  {
+   "titulo": "La noche estrellada · Vincent van Gogh, 1889",
+   "texto": "Van Gogh la pintó en el asilo de Saint-Rémy, en Francia, donde se internó voluntariamente. Es la vista desde su ventana, pero la pintó de día y de memoria, añadiendo un pueblo y un ciprés que no estaban ahí. Él la consideraba un fracaso. En vida vendió muy pocas obras; hoy es una de las pinturas más reproducidas del mundo."
+  },
+  {
+   "titulo": "Guernica · Pablo Picasso, 1937",
+   "texto": "En abril de 1937, durante la Guerra Civil española, aviones alemanes aliados de Franco bombardearon el pueblo vasco de Guernica. Picasso pintó en pocas semanas este mural de casi ocho metros, solo en blanco, negro y grises, como una foto de periódico. Pidió que no volviera a España hasta que hubiera democracia: llegó en 1981 y hoy está en el Museo Reina Sofía."
+  },
+  {
+   "titulo": "Cien años de soledad · Gabriel García Márquez, 1967",
+   "texto": "Cuenta siete generaciones de la familia Buendía en Macondo, un pueblo donde lo mágico se narra con la misma naturalidad que lo cotidiano: es el realismo mágico. García Márquez la escribió en la Ciudad de México, donde vivía; dijo que su familia sobrevivió esos meses empeñando cosas. Ha vendido decenas de millones de ejemplares."
+  },
+  {
+   "titulo": "Don Quijote de la Mancha · Miguel de Cervantes, 1605 y 1615",
+   "texto": "Un hidalgo lee tantos libros de caballería que enloquece y sale a ser caballero andante con su escudero Sancho Panza. Empezó como parodia de esos libros y terminó siendo considerada la primera novela moderna: personajes que cambian, que dudan y que, en la segunda parte, saben que alguien escribió un libro sobre ellos."
+  },
+  {
+   "titulo": "Novena Sinfonía · Ludwig van Beethoven, 1824",
+   "texto": "Beethoven la compuso casi completamente sordo. Fue la primera gran sinfonía en incluir un coro, que canta la «Oda a la alegría» de Friedrich Schiller sobre la fraternidad humana. Se cuenta que, en el estreno, alguien tuvo que voltearlo para que viera al público aplaudir. Hoy su melodía es el himno de la Unión Europea."
+  },
+  {
+   "titulo": "El ciudadano Kane · Orson Welles, 1941",
+   "texto": "Welles tenía 25 años cuando la dirigió y protagonizó. Cuenta la vida de un magnate de la prensa a partir de su última palabra, «Rosebud». El fotógrafo Gregg Toland usó foco profundo para que todo el cuadro estuviera nítido, y los decorados tenían techos, algo raro entonces, para filmar desde ángulos muy bajos. Durante décadas encabezó las listas de las mejores películas de la historia."
+  },
+  {
+   "titulo": "Los olvidados · Luis Buñuel, 1950",
+   "texto": "Buñuel, español exiliado en México, retrató a niños de la calle en los barrios pobres de la Ciudad de México sin sentimentalismo. En su estreno causó escándalo y estuvo a punto de retirarse de cartelera, pero en 1951 ganó el premio a mejor director en Cannes. En 2003 la UNESCO la inscribió en el registro Memoria del Mundo."
+  },
+  {
+   "titulo": "La Gioconda · Leonardo da Vinci, hacia 1503-1519",
+   "texto": "Leonardo trabajó en ella durante años y nunca se la entregó a quien la encargó. Su técnica, el sfumato, difumina los contornos sin líneas marcadas, y por eso la sonrisa parece cambiar según dónde mires. Se volvió una celebridad mundial en 1911, cuando un empleado del Louvre, Vincenzo Peruggia, la robó; apareció dos años después en Florencia."
+  },
+  {
+   "titulo": "La Odisea · Homero, siglo VIII a. C.",
+   "texto": "Narra los diez años que tarda Ulises en volver a su isla, Ítaca, tras la guerra de Troya: el cíclope, las sirenas, la hechicera Circe, mientras su esposa Penélope resiste a los pretendientes tejiendo y destejiendo un sudario. Es una de las obras fundadoras de la literatura occidental, y de su nombre viene la palabra «odisea»."
+  },
+  {
+   "titulo": "Metrópolis · Fritz Lang, 1927",
+   "texto": "Una ciudad futurista donde los ricos viven en rascacielos y los obreros manejan máquinas en el subsuelo. Su diseño de arte, su robot María y sus efectos con espejos (el proceso Schüfftan) influyeron en casi toda la ciencia ficción posterior, de «Blade Runner» a «Star Wars». Durante décadas se perdió casi un cuarto de la película, hasta que en 2008 apareció una copia casi completa en Buenos Aires."
+  },
+  {
+   "titulo": "Las dos Fridas · Frida Kahlo, 1939",
+   "texto": "Kahlo la pintó cuando se divorciaba de Diego Rivera. Dos versiones de ella se toman de la mano: una con vestido victoriano europeo y otra con traje de tehuana, unidas por una arteria que sale de sus corazones expuestos. Es uno de sus pocos cuadros de gran formato y está en el Museo de Arte Moderno de la Ciudad de México."
+  },
+  {
+   "titulo": "1984 · George Orwell, 1949",
+   "texto": "Imagina un Estado que vigila todo, reescribe el pasado y reduce el idioma para que sea imposible pensar contra el poder. De ahí vienen expresiones que usamos hasta hoy: el Gran Hermano, la neolengua, el doblepensar (creer dos cosas contradictorias a la vez) o lo «orwelliano». Orwell la escribió ya enfermo, en una isla escocesa."
+  },
+  {
+   "titulo": "La gran ola de Kanagawa · Katsushika Hokusai, hacia 1831",
+   "texto": "Es un grabado en madera, hecho para imprimirse miles de veces y venderse barato. Una ola enorme está a punto de caer sobre tres barcas, y al fondo el monte Fuji se ve diminuto. Cuando Japón se abrió al comercio, estas estampas llegaron a Europa e influyeron en Van Gogh, Monet y Debussy: a esa fiebre se le llamó japonismo."
+  },
+  {
+   "titulo": "Rayuela · Julio Cortázar, 1963",
+   "texto": "Al inicio, Cortázar propone un «tablero de dirección»: puedes leer la novela de corrido hasta el capítulo 56, o saltando entre capítulos en otro orden que él indica, como en el juego de la rayuela. Cuenta la historia de Horacio Oliveira y la Maga entre París y Buenos Aires, y fue una de las novelas centrales del boom latinoamericano."
+  },
+  {
+   "titulo": "Sgt. Pepper's Lonely Hearts Club Band · The Beatles, 1967",
+   "texto": "Los Beatles ya no daban conciertos, así que usaron el estudio como instrumento: grabaron en máquinas de cuatro pistas, mezclando pistas entre sí para sumar más sonidos, con orquesta, cintas al revés y sonidos de animales. Su portada, con decenas de personajes famosos, es de las más imitadas. Ayudó a que el álbum se pensara como obra completa y no como una colección de sencillos."
+  },
+  {
+   "titulo": "El jardín de las delicias · El Bosco, hacia 1490-1510",
+   "texto": "Es un tríptico: a la izquierda el paraíso, al centro un jardín lleno de figuras desnudas, frutas gigantes y criaturas extrañas, y a la derecha un infierno de pesadilla con instrumentos musicales usados como tortura. Cerrado, muestra el mundo en su creación en tonos grises. Cinco siglos después sigue sin una interpretación definitiva. Está en el Museo del Prado."
+  }
+ ],
+ "conceptos": [
+  {
+   "titulo": "Costo de oportunidad",
+   "texto": "Es lo que dejas de ganar por elegir una opción en lugar de la mejor alternativa. Si usas tus ahorros para un viaje, el costo no es solo el dinero: es lo que ese dinero habría ganado invertido. Los economistas dicen que el verdadero precio de algo es aquello a lo que renuncias para tenerlo."
+  },
+  {
+   "titulo": "Interés compuesto",
+   "texto": "Es cuando los intereses que gana tu dinero también generan intereses. Si inviertes 1,000 pesos al 10 % anual, el primer año ganas 100, pero el segundo ganas 110, porque ahora el 10 % se calcula sobre 1,100. Con el tiempo la curva se dispara: a ese ritmo, el dinero se duplica en poco más de siete años. Funciona igual, pero en tu contra, con las deudas de tarjeta."
+  },
+  {
+   "titulo": "Inflación",
+   "texto": "Es el aumento generalizado de los precios con el tiempo, que hace que el mismo dinero alcance para menos. Un poco de inflación se considera normal; por eso bancos centrales como el Banco de México buscan mantenerla alrededor del 3 % anual. Cuando se descontrola, como en la Alemania de 1923, los precios pueden duplicarse en días."
+  },
+  {
+   "titulo": "Falacia ad hominem",
+   "texto": "Es atacar a la persona en vez de a su argumento: «no le hagas caso sobre economía, si ni terminó la carrera». Que alguien sea antipático, incoherente o no tenga títulos no hace falso lo que dice. Es una de las trampas más comunes en debates y reconocerla ayuda a discutir mejor."
+  },
+  {
+   "titulo": "La navaja de Ockham",
+   "texto": "Es un principio atribuido al fraile inglés Guillermo de Ockham, del siglo XIV: entre dos explicaciones que explican igual de bien algo, conviene preferir la que necesita menos suposiciones. No dice que lo simple siempre sea verdad, sino que no hay que agregar complicaciones sin necesidad. Se usa en ciencia, medicina y en la vida diaria."
+  },
+  {
+   "titulo": "Sesgo de confirmación",
+   "texto": "Es la tendencia a buscar, recordar y creer más la información que confirma lo que ya pensamos, e ignorar la que lo contradice. Una forma de combatirlo es preguntarse a propósito: ¿qué evidencia me haría cambiar de opinión?"
+  },
+  {
+   "titulo": "El dilema del prisionero",
+   "texto": "Dos detenidos no pueden comunicarse. Si ninguno delata al otro, ambos reciben una pena corta; si uno delata y el otro calla, el que delata sale libre y el otro recibe una pena larga; si ambos se delatan, los dos reciben una pena media. Lo racional para cada uno es delatar, aunque así los dos terminan peor que si cooperaran. Explica por qué cuesta tanto cooperar en carreras armamentistas, guerras de precios o el cambio climático."
+  },
+  {
+   "titulo": "Falsabilidad",
+   "texto": "El filósofo Karl Popper propuso en 1934 que una teoría es científica solo si se puede demostrar falsa con algún experimento. «Todos los cisnes son blancos» es científica porque basta un cisne negro para refutarla. En cambio, una afirmación que se acomoda a cualquier resultado, como un horóscopo vago, no puede comprobarse ni refutarse."
+  },
+  {
+   "titulo": "Retroalimentación",
+   "texto": "Un sistema con retroalimentación mide su propia salida y la usa para corregirse, como un termostato que enciende la calefacción cuando la temperatura baja. La negativa estabiliza; la positiva amplifica: el chillido de un micrófono cerca de una bocina, o una estampida en la bolsa de valores."
+  },
+  {
+   "titulo": "Entropía",
+   "texto": "En física, mide cuántas formas distintas hay de acomodar las partes de un sistema sin que cambie cómo se ve desde fuera. La segunda ley de la termodinámica dice que, en un sistema aislado, la entropía tiende a aumentar: el café se enfría, el hielo se derrite, el cuarto se desordena solo. Es una de las razones por las que el tiempo parece ir en una sola dirección."
+  },
+  {
+   "titulo": "La tragedia de los comunes",
+   "texto": "El ecólogo Garrett Hardin la popularizó en 1968: cuando un recurso es de todos, como un pastizal o un banco de peces, cada quien tiene incentivos para usarlo de más, y entre todos lo agotan. Pero en 2009 Elinor Ostrom ganó el Nobel de Economía por mostrar que muchas comunidades lo evitan con reglas propias, vigilancia y confianza."
+  },
+  {
+   "titulo": "Oferta y demanda",
+   "texto": "Cuando algo escasea y mucha gente lo quiere, su precio sube; cuando sobra y pocos lo buscan, baja. El precio funciona como una señal: avisa a los productores qué conviene fabricar y a los consumidores qué conviene comprar. Por eso los boletos de un concierto agotado se revenden caros, y las fresas fuera de temporada cuestan más."
+  },
+  {
+   "titulo": "Separación de poderes",
+   "texto": "El pensador francés Montesquieu la planteó en 1748 en «El espíritu de las leyes»: para evitar la tiranía, el poder debe dividirse en tres ramas que se vigilen entre sí. El Ejecutivo gobierna, el Legislativo hace las leyes y el Judicial las interpreta. La mayoría de las constituciones modernas, incluida la mexicana, se basan en esa idea."
+  },
+  {
+   "titulo": "Poder blando",
+   "texto": "El politólogo Joseph Nye acuñó en 1990 el término soft power: la capacidad de un país de influir en otros por atracción y no por fuerza o dinero. Su cultura, sus valores y su prestigio hacen que otros quieran lo que él quiere. Corea del Sur es un ejemplo de manual: el k-pop, los k-dramas y el cine coreano han multiplicado su influencia en el mundo."
+  },
+  {
+   "titulo": "Efecto Streisand",
+   "texto": "Es cuando intentar ocultar o censurar algo termina dándole mucha más difusión. Se llama así porque en 2003 Barbra Streisand demandó a un fotógrafo para que quitara de internet una foto aérea de su casa; antes de la demanda, casi nadie la había visto, y después la vieron cientos de miles de personas."
+  },
+  {
+   "titulo": "Ventaja comparativa",
+   "texto": "El economista David Ricardo la explicó en 1817 con un ejemplo de Inglaterra y Portugal, vino y paño. Aunque un país sea mejor que otro produciendo todo, a ambos les conviene especializarse en lo que hacen relativamente mejor y comerciar. Es la base teórica de los tratados de libre comercio, como el que México tiene con Estados Unidos y Canadá."
+  },
+  {
+   "titulo": "La cuarta pared",
+   "texto": "En el teatro, el escenario tiene tres paredes; la cuarta es la invisible que lo separa del público. «Romper la cuarta pared» es cuando un personaje le habla directamente al espectador, como en «Fleabag», «Deadpool» o «Ferris Bueller». Es un recurso viejo: ya los apartes del teatro de Shakespeare le hablaban al público."
+  },
+  {
+   "titulo": "Efecto Dunning-Kruger",
+   "texto": "En 1999 los psicólogos David Dunning y Justin Kruger publicaron que quienes tienen poca habilidad en algo tienden a sobreestimar cuánto saben, en parte porque no tienen los conocimientos para notar sus propios errores. Se ha exagerado mucho en internet, y otros estudios discuten su tamaño, pero la idea central es útil: saber un poco puede dar más confianza que saber mucho."
+  }
+ ],
+ "personajes": [
+  {
+   "titulo": "Hipatia de Alejandría",
+   "texto": "Matemática, astrónoma y filósofa que vivió en Alejandría hacia el año 400. Dirigió una escuela de filosofía neoplatónica y comentó obras de matemáticos como Diofanto. En el 415 fue asesinada por una turba de cristianos en medio de conflictos políticos y religiosos de la ciudad. Se convirtió en símbolo de la ciencia y del pensamiento libre."
+  },
+  {
+   "titulo": "Marie Curie",
+   "texto": "Nació en Varsovia en 1867 y se mudó a París para poder estudiar, algo casi imposible para una mujer en Polonia. Descubrió con su esposo Pierre el polonio y el radio, y acuñó el término «radiactividad». Es la única persona que ha ganado el Nobel en dos ciencias distintas: Física en 1903 y Química en 1911. Sus cuadernos siguen siendo radiactivos y se consultan con protección."
+  },
+  {
+   "titulo": "Nezahualcóyotl",
+   "texto": "Fue tlatoani de Texcoco en el siglo XV, aliado de los mexicas. Se le recuerda como poeta y filósofo, aunque los historiadores discuten cuántos de los poemas atribuidos a él son realmente suyos. También fue ingeniero: dirigió la construcción de un gran albarradón, un dique de varios kilómetros para separar el agua dulce de la salada del lago y proteger Tenochtitlan de inundaciones."
+  },
+  {
+   "titulo": "Alan Turing",
+   "texto": "Matemático británico que en 1936 imaginó una máquina teórica capaz de ejecutar cualquier cálculo con reglas simples: la base de la computación moderna. En la Segunda Guerra Mundial ayudó a descifrar los códigos de la máquina Enigma de los nazis. Propuso una prueba para saber si una máquina puede pensar, el test de Turing. Fue condenado en 1952 por ser homosexual y murió en 1954; el Reino Unido lo indultó en 2013."
+  },
+  {
+   "titulo": "Leona Vicario",
+   "texto": "Nació en la Ciudad de México en 1789 en una familia rica y puso su fortuna al servicio de la Independencia: compraba armas, pasaba información a los insurgentes y escribía en sus periódicos. Fue capturada, escapó y siguió en la lucha. Se le considera una de las primeras periodistas de México. Cuando murió, en 1842, se le hizo un funeral de Estado."
+  },
+  {
+   "titulo": "Akira Kurosawa",
+   "texto": "Director japonés. «Rashomon» (1950), que cuenta un crimen desde cuatro versiones contradictorias, ganó el León de Oro en Venecia y abrió el cine japonés al mundo; de ahí viene el término «efecto Rashomon». «Los siete samuráis» (1954) se rehízo como western en «Los siete magníficos», y «La fortaleza escondida» influyó en «Star Wars»."
+  },
+  {
+   "titulo": "Rosalind Franklin",
+   "texto": "Química británica experta en difracción de rayos X. En 1952 su equipo obtuvo la «Fotografía 51», que mostraba la estructura en hélice del ADN. James Watson la vio sin que ella lo supiera, y con Francis Crick publicó el modelo de la doble hélice en 1953. Franklin murió de cáncer en 1958; el Nobel de 1962 fue para Watson, Crick y Maurice Wilkins, y su aporte tardó décadas en reconocerse."
+  },
+  {
+   "titulo": "Confucio",
+   "texto": "Pensador chino que vivió entre 551 y 479 a. C. Enseñó que una sociedad ordenada nace del respeto a los padres, el estudio y gobernantes virtuosos que dan el ejemplo. Sus discípulos reunieron sus dichos en las «Analectas». Su influencia marcó por siglos a China, Corea y Japón: la dinastía Joseon fundó en Seúl Sungkyunkwan para formar funcionarios en el confucianismo."
+  },
+  {
+   "titulo": "Ibn Battuta",
+   "texto": "Viajero marroquí que en 1325, a los 21 años, salió de Tánger para peregrinar a La Meca y no volvió en casi 30 años. Recorrió el norte de África, Medio Oriente, la India, el sudeste asiático y China, y cruzó el Sahara hasta Malí: unos 120 mil kilómetros, mucho más que Marco Polo. Al regresar dictó sus memorias, conocidas como la «Rihla»."
+  },
+  {
+   "titulo": "Luis Barragán",
+   "texto": "Arquitecto nacido en Guadalajara en 1902. Su arquitectura combina muros lisos de colores intensos (rosa mexicano, amarillo, morado), agua, luz y silencio, inspirada en haciendas, conventos y pueblos mexicanos. En 1980 ganó el Premio Pritzker, el más importante de la arquitectura. Su casa-estudio en Tacubaya es Patrimonio de la Humanidad desde 2004."
+  },
+  {
+   "titulo": "Tim Berners-Lee",
+   "texto": "Físico británico que en 1989, trabajando en el CERN, en Suiza, propuso un sistema para compartir documentos enlazados entre computadoras: la World Wide Web. Creó el primer navegador, el primer servidor y el lenguaje HTML. Decidió no patentarla para que cualquiera pudiera usarla gratis, y por eso creció tan rápido. Internet ya existía; él inventó la web que corre encima."
+  },
+  {
+   "titulo": "Wangari Maathai",
+   "texto": "Bióloga keniana, la primera mujer de África oriental y central en obtener un doctorado. En 1977 fundó el Movimiento Cinturón Verde, que organizó a mujeres rurales para plantar árboles contra la deforestación: han plantado decenas de millones. En 2004 se convirtió en la primera mujer africana en ganar el Nobel de la Paz."
+  },
+  {
+   "titulo": "Simón Bolívar",
+   "texto": "Nacido en Caracas en 1783, encabezó las guerras de independencia de lo que hoy son Venezuela, Colombia, Ecuador, Perú, Panamá y Bolivia, que lleva su nombre. Soñaba con una gran confederación hispanoamericana y fundó la Gran Colombia, que se fragmentó poco antes de su muerte en 1830. Se le conoce como el Libertador."
+  },
+  {
+   "titulo": "Hedy Lamarr",
+   "texto": "Actriz austriaca de Hollywood en los años treinta y cuarenta, considerada en su tiempo una de las mujeres más bellas del cine. En sus ratos libres inventaba. En 1942 patentó con el compositor George Antheil un sistema de salto de frecuencia para que los torpedos no pudieran ser interferidos. La idea se usó décadas después y es antecesora de tecnologías como el wifi y el bluetooth."
+  }
+ ],
+ "datos": [
+  "Los pulpos tienen tres corazones y sangre azul: su sangre transporta el oxígeno con cobre (hemocianina) en vez de hierro.",
+  "Cleopatra vivió más cerca en el tiempo de la llegada a la Luna que de la construcción de la Gran Pirámide de Guiza.",
+  "La Universidad de Oxford ya daba clases antes de que se fundara Tenochtitlan: hay registros de enseñanza desde 1096, y Tenochtitlan se fundó hacia 1325.",
+  "En Venus un día dura más que un año: tarda unos 243 días terrestres en girar sobre sí mismo y unos 225 en darle la vuelta al Sol.",
+  "Los tiburones existen desde antes que los árboles: aparecieron hace unos 450 millones de años; los primeros árboles, hace unos 385 millones.",
+  "Botánicamente, el plátano es una baya y la fresa no lo es.",
+  "La Torre Eiffel puede crecer unos 15 centímetros en verano: el hierro se dilata con el calor.",
+  "El chicle viene del chicozapote, un árbol de la selva maya. Antonio López de Santa Anna llevó la resina a Nueva York, donde Thomas Adams la convirtió en goma de mascar comercial.",
+  "El ajolote, endémico de Xochimilco, puede regenerar patas completas, partes de su corazón y hasta de su cerebro.",
+  "Nintendo se fundó en 1889, en Kioto, como fabricante de cartas japonesas hanafuda.",
+  "Hasta 2023, en Corea del Sur se usaba oficialmente la «edad coreana»: todos cumplían un año al nacer y sumaban otro cada 1 de enero.",
+  "Un rayo puede alcanzar unos 30,000 °C: unas cinco veces la temperatura de la superficie del Sol.",
+  "Hay más árboles en la Tierra, unos tres billones, que estrellas en la Vía Láctea, entre 100 y 400 mil millones.",
+  "El primer «bug» de computadora fue literal: en 1947 el equipo de Grace Hopper encontró una polilla atorada en la computadora Harvard Mark II y la pegó en su bitácora.",
+  "La Gran Muralla china no se ve a simple vista desde la Luna. Es larguísima, pero muy angosta.",
+  "Los flamencos nacen grises. Se vuelven rosas por los pigmentos de las algas y crustáceos que comen.",
+  "La pirámide más grande del mundo por volumen no está en Egipto: es la Gran Pirámide de Cholula, en Puebla, hoy cubierta de tierra y con una iglesia encima.",
+  "Los koalas tienen huellas dactilares tan parecidas a las humanas que podrían confundir a un perito.",
+  "Hay más formas de ordenar una baraja de 52 cartas que átomos en la Tierra, así que casi seguro cada vez que barajas bien creas un orden que nunca ha existido.",
+  "Al construir la Línea 2 del Metro se encontró un templo mexica dedicado a Ehécatl, dios del viento. Hoy está dentro de la estación Pino Suárez.",
+  "Samsung empezó en 1938 como una pequeña empresa comercial en Daegu que vendía pescado seco y fideos.",
+  "Australia tiene la mayor población de camellos salvajes del mundo; llegaron en el siglo XIX para cruzar el desierto.",
+  "La letra del himno nacional mexicano la escribió Francisco González Bocanegra en 1853. Cuenta la anécdota que su novia lo encerró en un cuarto hasta que la terminara.",
+  "El monte Everest sigue creciendo unos milímetros al año porque la placa de la India sigue empujando contra la de Eurasia.",
+  "Las nutrias marinas a veces se toman de las patas mientras duermen flotando, para que la corriente no las separe.",
+  "La miel casi no se echa a perder: se ha encontrado miel en tumbas egipcias de miles de años que seguía en buen estado.",
+  "Islandia es de los poquísimos lugares del mundo sin mosquitos.",
+  "Algunas zonas de la Ciudad de México se hunden decenas de centímetros al año, porque se extrae agua del subsuelo del antiguo lago.",
+  "El jitomate es originario de América, y en Europa se le tuvo desconfianza durante décadas: al principio se cultivaba como planta de ornato.",
+  "Las heces de los wombats tienen forma de cubo; las usan para marcar territorio y así no se ruedan.",
+  "El corazón de una ballena azul pesa unos 180 kilos, más o menos como una moto.",
+  "El papel no se puede doblar a la mitad más de 7 u 8 veces a mano; en 2002 una estudiante, Britney Gallivan, lo dobló 12 veces con un rollo de papel muy largo.",
+  "El sonido de los dinosaurios en «Jurassic Park» se armó mezclando animales reales: el rugido del T. rex incluye a un bebé elefante, un tigre y un caimán."
+ ]
 }

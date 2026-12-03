@@ -1,17 +1,27 @@
 {
-  "nombre": "El Diario de Nani",
-  "lema": "Lo que pasa en el mundo y lo que vale la pena saber",
-  "ciudad": "Seúl",
-  "zona_horaria": "Asia/Seoul",
-  "hora_edicion": "6:00",
   "horas_maximas": 36,
-
   "evitar": [
-    "futbol", "liga mx", "gol ", "boxeo", "nfl", "nba", "beisbol", "formula 1", "tenis",
-    "horoscopo", "farandula", "chisme", "reality", "loteria", "en vivo", "minuto a minuto",
-    "kardashian", "influencer", "celebridad", "receta"
+    "futbol",
+    "liga mx",
+    "gol ",
+    "boxeo",
+    "nfl",
+    "nba",
+    "beisbol",
+    "formula 1",
+    "tenis",
+    "horoscopo",
+    "farandula",
+    "chisme",
+    "reality",
+    "loteria",
+    "en vivo",
+    "minuto a minuto",
+    "kardashian",
+    "influencer",
+    "celebridad",
+    "receta"
   ],
-
   "secciones": [
     {
       "id": "mexico",
@@ -19,10 +29,33 @@
       "notas": 2,
       "solo_si_es_grande": true,
       "grande": [
-        "sismo", "terremoto", "huracan", "tormenta tropical", "inundacion", "explosion", "volcan",
-        "eleccion", "sheinbaum", "presidenta", "reforma", "arancel", "t-mec", "emergencia",
-        "evacua", "muertos", "historico", "record", "crisis", "protesta", "marcha",
-        "banxico", "peso mexicano", "suprema corte", "desaparec", "cartel", "trump"
+        "sismo",
+        "terremoto",
+        "huracan",
+        "tormenta tropical",
+        "inundacion",
+        "explosion",
+        "volcan",
+        "eleccion",
+        "sheinbaum",
+        "presidenta",
+        "reforma",
+        "arancel",
+        "t-mec",
+        "emergencia",
+        "evacua",
+        "muertos",
+        "historico",
+        "record",
+        "crisis",
+        "protesta",
+        "marcha",
+        "banxico",
+        "peso mexicano",
+        "suprema corte",
+        "desaparec",
+        "cartel",
+        "trump"
       ],
       "fuentes": [
         "https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=MX&ceid=MX:es-419",
@@ -33,7 +66,7 @@
     {
       "id": "mundo",
       "titulo": "Mundo",
-      "notas": 6,
+      "notas": 7,
       "fuentes": [
         "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.bbci.co.uk/mundo/rss.xml",
@@ -54,7 +87,7 @@
     {
       "id": "buenas",
       "titulo": "Buenas noticias",
-      "notas": 3,
+      "notas": 2,
       "fuentes": [
         "https://www.positive.news/feed/",
         "https://www.goodnewsnetwork.org/feed/",
