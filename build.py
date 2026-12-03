@@ -299,7 +299,7 @@ def armar(config, obtener):
             except Exception as err:
                 fallidas.append(f"{url} ({type(err).__name__})")
                 continue
-            buenas = []
+            validas = []
             for n in notas:
                 if n["fecha"] and n["fecha"] < limite:
                     continue
@@ -308,8 +308,8 @@ def armar(config, obtener):
                     continue
                 n["texto"], n["origen"] = texto, f"{sec['id']}:{i}"
                 n["palabras"] = palabras_fuertes(n["titulo"])
-                buenas.append(n)
-            listas.append(buenas)
+                validas.append(n)
+            listas.append(validas)
         por_seccion[sec["id"]] = listas
 
     # 2. Qué tan grande es cada historia: cuántos otros medios la están cubriendo
@@ -382,12 +382,11 @@ seguimientos menores de una historia que ya elegiste y cualquier cosa repetida.
 la lectora siempre quiere saber qué pasa en su país, así que solo déjala vacía si de verdad no hubo nada relevante.
 - finanzas: solo si de verdad importa (bancos centrales, inflación, aranceles, caídas o subidas fuertes \
 de mercados, crisis), máximo {max_finanzas}. Lo normal es que esté vacía o con una.
-- buenas: máximo 2, solo si son buenas noticias con sustancia. Si no, lista vacía.
 - mundo: lo esencial del mundo, máximo {max_mundo}. Un día normal son 2 o 3.
 - Es correcto, y preferible, dejar secciones vacías. Mejor poco y bueno.
 - principal: el id de la nota más importante de todas, sea de México o del mundo.
 
-Responde SOLO con JSON: {{"principal": "id", "mexico": ["id"], "mundo": ["id"], "finanzas": ["id"], "buenas": ["id"]}} \
+Responde SOLO con JSON: {{"principal": "id", "mexico": ["id"], "mundo": ["id"], "finanzas": ["id"]}} \
 con las notas de cada sección en orden de importancia.
 
 Candidatas:
@@ -482,7 +481,6 @@ def edicion(secciones):
         "mexico": [limpia(n) for n in mexico],
         "mundo": [limpia(n) for n in mundo],
         "finanzas": [limpia(n) for n in secciones.get("finanzas", [])],
-        "buenas": [limpia(n) for n in secciones.get("buenas", [])],
         "editor": secciones.get("_editor"),
     }
 

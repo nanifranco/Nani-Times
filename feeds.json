@@ -161,17 +161,6 @@
       ],
       "maximo": 2,
       "umbral": 6
-    },
-    {
-      "id": "buenas",
-      "titulo": "Buenas noticias",
-      "fuentes": [
-        "https://www.positive.news/feed/",
-        "https://www.goodnewsnetwork.org/feed/",
-        "https://reasonstobecheerful.world/feed/"
-      ],
-      "maximo": 2,
-      "umbral": -99
     }
   ]
 }
