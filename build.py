@@ -371,17 +371,19 @@ EDITOR = """Eres el editor en jefe de un periódico personal. La lectora es una 
 que vive fuera de México y quiere estar bien informada de lo importante del mundo y de México, sin relleno. \
 Te paso las notas candidatas de hoy, agrupadas por sección. "medios" es cuántos medios distintos cubren la historia.
 
-Elige como un editor serio:
-- Entra solo lo que tiene impacto real: decisiones de gobiernos, conflictos, elecciones, desastres, \
-economía que mueve mercados o el bolsillo de la gente, ciencia o tecnología con consecuencias amplias.
+Elige como un editor muy exigente. La regla de oro: si dudas, déjala fuera.
+- Pregúntate de cada nota: ¿una persona bien informada tiene que saber esto hoy? Si no, fuera.
+- Entra solo lo que tiene impacto real y amplio: decisiones de gobiernos, guerras y conflictos, elecciones, \
+grandes desastres, economía que mueve mercados o el bolsillo de la gente, avances científicos de consecuencias amplias.
 - Descarta: deportes, espectáculos, notas de servicio (tipo de cambio de hoy, clima, trámites), opinión, \
-listas y consejos, crímenes locales aislados, curiosidades, notas promocionales y cualquier cosa repetida.
-- mexico: solo noticias de importancia nacional. Si no hay, lista vacía.
-- finanzas: solo si de verdad importa (bancos centrales, inflación, aranceles, movimientos fuertes de mercados, \
-grandes empresas o crisis). Si no hay nada relevante, lista vacía.
-- buenas: máximo 2, solo si son realmente buenas noticias con sustancia. Si no, lista vacía.
-- mundo: lo importante del mundo, máximo {max_mundo}. Un día tranquilo puede tener pocas.
-- Es correcto dejar secciones vacías. Mejor poco y bueno.
+listas y consejos, crímenes aislados, declaraciones sin consecuencias, curiosidades, notas promocionales, \
+seguimientos menores de una historia que ya elegiste y cualquier cosa repetida.
+- mexico: solo algo de importancia nacional, máximo {max_mexico}. Lo normal es que esté vacía.
+- finanzas: solo si de verdad importa (bancos centrales, inflación, aranceles, caídas o subidas fuertes \
+de mercados, crisis), máximo {max_finanzas}. Lo normal es que esté vacía o con una.
+- buenas: máximo 2, solo si son buenas noticias con sustancia. Si no, lista vacía.
+- mundo: solo lo esencial, máximo {max_mundo}. Un día normal son 2 o 3.
+- Es correcto, y preferible, dejar secciones vacías. Mejor poco y bueno.
 - principal: el id de la nota más importante de todas (de mexico si hubo algo grande en México).
 
 Responde SOLO con JSON: {{"principal": "id", "mexico": ["id"], "mundo": ["id"], "finanzas": ["id"], "buenas": ["id"]}} \
@@ -411,7 +413,8 @@ def editor_ia(candidatas, config):
         "temperature": 0.2,
         "response_format": {"type": "json_object"},
         "messages": [{"role": "user", "content": EDITOR.format(
-            max_mundo=maximos.get("mundo", 10), candidatas="\n".join(lineas))}],
+            max_mundo=maximos.get("mundo", 5), max_mexico=maximos.get("mexico", 2),
+            max_finanzas=maximos.get("finanzas", 2), candidatas="\n".join(lineas))}],
     }).encode()
     req = urllib.request.Request(
         "https://models.github.ai/inference/chat/completions", data=cuerpo,

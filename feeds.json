@@ -136,8 +136,8 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
         "https://animalpolitico.com/feed"
       ],
-      "maximo": 4,
-      "umbral": 2
+      "maximo": 2,
+      "umbral": 4
     },
     {
       "id": "mundo",
@@ -149,8 +149,8 @@
         "https://rss.dw.com/xml/rss-sp-all",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
       ],
-      "maximo": 10,
-      "umbral": 3
+      "maximo": 5,
+      "umbral": 5
     },
     {
       "id": "finanzas",
@@ -160,8 +160,8 @@
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
         "https://expansion.mx/rss"
       ],
-      "maximo": 4,
-      "umbral": 4
+      "maximo": 2,
+      "umbral": 6
     },
     {
       "id": "buenas",
