@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Arma la edición del día a partir de feeds.json y la guarda en _site/index.html.
+"""Arma la edición del día de El Diario de Nani y la guarda en _site/index.html.
 
-Solo usa la biblioteca estándar de Python. Uso:
-    python3 build.py                 # descarga los feeds de internet
-    python3 build.py --local carpeta # usa archivos .xml locales (para probar)
+Solo usa la biblioteca estándar de Python.
+    python3 build.py                  # descarga las noticias
+    python3 build.py --local carpeta  # usa archivos de prueba (mundo.xml, mexico.xml, ...)
 """
 import argparse
 import email.utils
@@ -20,257 +20,322 @@ from zoneinfo import ZoneInfo
 
 RAIZ = Path(__file__).resolve().parent
 SALIDA = RAIZ / "_site"
-AGENTE = "Mozilla/5.0 (compatible; ElDiarioDeNani/1.0)"
+AGENTE = "Mozilla/5.0 (compatible; ElDiarioDeNani/2.0)"
 ATOM = "{http://www.w3.org/2005/Atom}"
-
+MEDIA = "{http://search.yahoo.com/mrss/}"
 DIAS = ["lunes", "martes", "miércoles", "jueves", "viernes", "sábado", "domingo"]
 MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio",
          "agosto", "septiembre", "octubre", "noviembre", "diciembre"]
+VACIAS = set("""desde entre sobre hasta donde cuando porque tiene tienen segun durante
+contra despues antes tras mientras puede pueden sera seran estan esta este estos estas
+otros otras ademas mismo misma tambien nuevo nueva nuevos nuevas their there which about
+would could after before""".split())
 
 
-# ---------- Descarga y lectura de feeds ----------
+# ---------------------------------------------------------------- utilidades
 
-def descargar(url: str) -> bytes:
+def descargar(url):
     req = urllib.request.Request(url, headers={"User-Agent": AGENTE})
     with urllib.request.urlopen(req, timeout=20) as r:
         return r.read()
 
 
-def limpiar(texto: str) -> str:
+def limpiar(texto):
     texto = re.sub(r"<[^>]+>", " ", texto or "")
-    texto = html.unescape(texto)
-    return re.sub(r"\s+", " ", texto).strip()
+    return re.sub(r"\s+", " ", html.unescape(texto)).strip()
 
 
-def recortar(texto: str, n: int = 230) -> str:
+def recortar(texto, n=240):
     if len(texto) <= n:
         return texto
-    corte = texto[:n].rsplit(" ", 1)[0].rstrip(",;:.")
-    return corte + "…"
+    return texto[:n].rsplit(" ", 1)[0].rstrip(",;:.") + "…"
 
 
-def leer_fecha(texto: str):
-    if not texto:
-        return None
-    texto = texto.strip()
-    try:
-        f = email.utils.parsedate_to_datetime(texto)
-    except (TypeError, ValueError):
-        try:
-            f = datetime.fromisoformat(texto.replace("Z", "+00:00"))
-        except ValueError:
-            return None
-    if f.tzinfo is None:
-        f = f.replace(tzinfo=timezone.utc)
-    return f
-
-
-def nombre_fuente(raiz) -> str:
-    canal = raiz.find("channel")
-    t = canal.findtext("title") if canal is not None else raiz.findtext(f"{ATOM}title")
-    return limpiar(t or "")
-
-
-def leer_feed(datos: bytes):
-    """Devuelve una lista de dicts: titulo, enlace, resumen, fecha, fuente."""
-    raiz = ET.fromstring(datos)
-    fuente_feed = nombre_fuente(raiz)
-    notas = []
-
-    # RSS 2.0
-    for item in raiz.iter("item"):
-        titulo = limpiar(item.findtext("title"))
-        fuente = limpiar(item.findtext("source")) or fuente_feed
-        # Google Noticias pone " - Medio" al final del título
-        if "news.google" in (item.findtext("link") or "") and " - " in titulo:
-            titulo, _, fuente = titulo.rpartition(" - ")
-        notas.append({
-            "titulo": titulo,
-            "enlace": (item.findtext("link") or "").strip(),
-            "resumen": limpiar(item.findtext("description")),
-            "fecha": leer_fecha(item.findtext("pubDate")
-                                or item.findtext("{http://purl.org/dc/elements/1.1/}date")),
-            "fuente": fuente,
-        })
-
-    # Atom
-    for entry in raiz.iter(f"{ATOM}entry"):
-        enlace = ""
-        for l in entry.findall(f"{ATOM}link"):
-            if l.get("rel", "alternate") == "alternate":
-                enlace = l.get("href", "")
-                break
-        notas.append({
-            "titulo": limpiar(entry.findtext(f"{ATOM}title")),
-            "enlace": enlace,
-            "resumen": limpiar(entry.findtext(f"{ATOM}summary")
-                               or entry.findtext(f"{ATOM}content")),
-            "fecha": leer_fecha(entry.findtext(f"{ATOM}updated")
-                                or entry.findtext(f"{ATOM}published")),
-            "fuente": fuente_feed,
-        })
-
-    for n in notas:
-        # Si el resumen solo repite el título (pasa en Google Noticias), se quita
-        if n["resumen"].lower().startswith(n["titulo"].lower()[:40]):
-            n["resumen"] = ""
-        n["resumen"] = recortar(n["resumen"])
-    return [n for n in notas if n["titulo"] and n["enlace"].startswith("http")]
-
-
-def clave(titulo: str) -> str:
-    return re.sub(r"[^a-z0-9]", "", normal(titulo))[:60]
-
-
-def normal(texto: str) -> str:
-    """minúsculas y sin acentos, para comparar palabras clave."""
+def normal(texto):
     t = unicodedata.normalize("NFKD", (texto or "").lower())
     return "".join(c for c in t if not unicodedata.combining(c))
 
 
-def cuenta(texto: str, palabras) -> int:
-    # \b al inicio: "arte" cuenta en "artes" pero no en "parte"
+def cuenta(texto, palabras):
+    """Cuántas palabras clave aparecen al inicio de alguna palabra del texto."""
     return sum(1 for p in palabras if re.search(r"\b" + re.escape(normal(p)), texto))
 
 
-# ---------- Armado de la edición ----------
+def leer_fecha(texto):
+    if not texto:
+        return None
+    try:
+        f = email.utils.parsedate_to_datetime(texto.strip())
+    except (TypeError, ValueError):
+        try:
+            f = datetime.fromisoformat(texto.strip().replace("Z", "+00:00"))
+        except ValueError:
+            return None
+    return f if f.tzinfo else f.replace(tzinfo=timezone.utc)
 
-def armar_secciones(config, obtener, historia, hoy):
+
+def buscar_imagen(nodo, descripcion_cruda):
+    for tag in (f"{MEDIA}content", f"{MEDIA}thumbnail"):
+        for m in nodo.iter(tag):
+            url = m.get("url", "")
+            if url and m.get("medium", "image") == "image":
+                return url
+    enc = nodo.find("enclosure")
+    if enc is not None and enc.get("type", "").startswith("image"):
+        return enc.get("url", "")
+    m = re.search(r'<img[^>]+src="([^"]+)"', descripcion_cruda or "")
+    return html.unescape(m.group(1)) if m else ""
+
+
+# ---------------------------------------------------------------- feeds
+
+def leer_feed(datos):
+    raiz = ET.fromstring(datos)
+    canal = raiz.find("channel")
+    fuente_feed = limpiar((canal.findtext("title") if canal is not None
+                           else raiz.findtext(f"{ATOM}title")) or "")
+    notas = []
+    for item in raiz.iter("item"):
+        enlace = (item.findtext("link") or "").strip()
+        titulo = limpiar(item.findtext("title"))
+        fuente = limpiar(item.findtext("source")) or fuente_feed
+        if "news.google" in enlace and " - " in titulo:   # "Titular - Medio"
+            titulo, _, fuente = titulo.rpartition(" - ")
+        cruda = item.findtext("description") or ""
+        notas.append({
+            "titulo": titulo, "enlace": enlace, "resumen": limpiar(cruda),
+            "fecha": leer_fecha(item.findtext("pubDate")
+                                or item.findtext("{http://purl.org/dc/elements/1.1/}date")),
+            "fuente": fuente, "imagen": buscar_imagen(item, cruda),
+        })
+    for en in raiz.iter(f"{ATOM}entry"):
+        enlace = next((l.get("href", "") for l in en.findall(f"{ATOM}link")
+                       if l.get("rel", "alternate") == "alternate"), "")
+        cruda = en.findtext(f"{ATOM}summary") or en.findtext(f"{ATOM}content") or ""
+        notas.append({
+            "titulo": limpiar(en.findtext(f"{ATOM}title")), "enlace": enlace,
+            "resumen": limpiar(cruda),
+            "fecha": leer_fecha(en.findtext(f"{ATOM}updated") or en.findtext(f"{ATOM}published")),
+            "fuente": fuente_feed, "imagen": buscar_imagen(en, cruda),
+        })
+    for n in notas:
+        if normal(n["resumen"]).startswith(normal(n["titulo"])[:40]):
+            n["resumen"] = ""            # Google Noticias solo repite el titular
+        n["resumen"] = recortar(n["resumen"])
+    return [n for n in notas if n["titulo"] and n["enlace"].startswith("http")]
+
+
+def palabras_fuertes(titulo):
+    return {w for w in re.findall(r"[a-z0-9]{5,}", normal(titulo)) if w not in VACIAS}
+
+
+def clave(titulo):
+    return re.sub(r"[^a-z0-9]", "", normal(titulo))[:60]
+
+
+# ---------------------------------------------------------------- edición
+
+def armar(config, obtener):
     ahora = datetime.now(timezone.utc)
-    limite = ahora - timedelta(hours=config.get("horas_maximas", 48))
-    por_seccion = config.get("notas_por_seccion", 3)
-    intereses = config.get("intereses", [])
+    limite = ahora - timedelta(hours=config.get("horas_maximas", 36))
     evitar = config.get("evitar", [])
-    vistas = set()
-    secciones, fallidas = [], []
+    fallidas = []
 
+    # 1. Descargar todo
+    por_seccion = {}
     for sec in config["secciones"]:
-        palabras = sec.get("palabras")
         listas = []
-        for url in sec["fuentes"]:
+        for i, url in enumerate(sec["fuentes"]):
             try:
-                notas = leer_feed(obtener(url))
-            except Exception as e:  # una fuente caída no tumba la edición
-                fallidas.append(f"{url} ({type(e).__name__})")
+                notas = leer_feed(obtener(url, sec["id"]))
+            except Exception as err:
+                fallidas.append(f"{url} ({type(err).__name__})")
                 continue
             buenas = []
             for n in notas:
-                if n["fecha"] is not None and n["fecha"] < limite:
+                if n["fecha"] and n["fecha"] < limite:
                     continue
                 texto = " " + normal(n["titulo"] + " " + n["resumen"]) + " "
                 if cuenta(texto, evitar):
-                    continue                      # deportes, farándula, en vivo...
-                if palabras and not cuenta(texto, palabras):
-                    continue                      # no es del tema: no interesa
-                n["puntos"] = cuenta(texto, intereses)
+                    continue
+                n["texto"], n["origen"] = texto, f"{sec['id']}:{i}"
+                n["palabras"] = palabras_fuertes(n["titulo"])
                 buenas.append(n)
-            # Primero lo que más toca tus intereses; a igual interés, lo más reciente
-            buenas.sort(key=lambda n: (n["puntos"], n["fecha"] or limite), reverse=True)
             listas.append(buenas)
+        por_seccion[sec["id"]] = listas
 
-        # Toma por turnos de cada fuente para no depender de un solo medio
+    # 2. Qué tan grande es cada historia: cuántos otros medios la están cubriendo
+    todas = [n for listas in por_seccion.values() for l in listas for n in l]
+    for n in todas:
+        otros = {m["origen"] for m in todas
+                 if m["origen"] != n["origen"] and len(n["palabras"] & m["palabras"]) >= 3}
+        n["cobertura"] = len(otros)
+
+    # 3. Elegir notas por sección (las más cubiertas primero, por turnos entre medios)
+    vistas, usadas, secciones = set(), [], {}
+    for sec in config["secciones"]:
+        listas = por_seccion[sec["id"]]
+        for l in listas:
+            if sec.get("solo_si_es_grande"):
+                l[:] = [n for n in l if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
+            l.sort(key=lambda n: (n["cobertura"], n["fecha"] or limite), reverse=True)
         elegidas = []
-        while len(elegidas) < por_seccion and any(listas):
-            for lista in listas:
-                while lista:
-                    n = lista.pop(0)
-                    k = clave(n["titulo"])
-                    if k not in vistas:
-                        vistas.add(k)
+        while len(elegidas) < sec["notas"] and any(listas):
+            for l in listas:
+                while l:
+                    n = l.pop(0)
+                    repetida = clave(n["titulo"]) in vistas or \
+                        any(len(n["palabras"] & ya) >= 3 for ya in usadas)
+                    if not repetida:            # la misma historia contada por otro medio
+                        vistas.add(clave(n["titulo"]))
+                        usadas.append(n["palabras"])
                         elegidas.append(n)
                         break
-                if len(elegidas) >= por_seccion:
+                if len(elegidas) >= sec["notas"]:
                     break
-
-        # Si no hubo suficiente noticia que valga la pena, un tramo de historia
-        tramo = None
-        if len(elegidas) < por_seccion:
-            tramo = elegir_tramo(historia, sec.get("tema", "general"), hoy)
-        if elegidas or tramo:
-            secciones.append({"titulo": sec["titulo"], "notas": elegidas, "tramo": tramo})
+        elegidas.sort(key=lambda n: n["cobertura"], reverse=True)
+        secciones[sec["id"]] = {"titulo": sec["titulo"], "notas": elegidas}
     return secciones, fallidas
 
 
-def elegir_tramo(historia, tema, hoy):
-    """Un tramo por tema, que va rotando día con día sin repetirse hasta agotar la lista."""
-    del_tema = [h for h in historia if h["tema"] == tema] or \
-               [h for h in historia if h["tema"] == "general"]
-    if not del_tema:
-        return None
-    return del_tema[hoy.toordinal() % len(del_tema)]
-
-
-def dia_como_hoy(hoy, obtener, intereses):
-    """Un hecho de Wikipedia de un día como hoy (si falla, la edición sale igual)."""
-    url = ("https://es.wikipedia.org/api/rest_v1/feed/onthisday/selected/"
-           f"{hoy.month:02d}/{hoy.day:02d}")
+def dia_como_hoy(hoy, obtener):
+    url = f"https://es.wikipedia.org/api/rest_v1/feed/onthisday/selected/{hoy.month:02d}/{hoy.day:02d}"
     try:
-        datos = json.loads(obtener(url))
-        eventos = datos.get("selected") or datos.get("events") or []
+        eventos = json.loads(obtener(url, "dia")).get("selected", [])
     except Exception:
         return None
     if not eventos:
         return None
-    eventos.sort(key=lambda ev: cuenta(" " + normal(ev.get("text", "")) + " ", intereses),
-                 reverse=True)
-    mejores = eventos[:3]
-    ev = mejores[hoy.year % len(mejores)]
-    enlace = ""
-    for pag in ev.get("pages", []):
-        enlace = pag.get("content_urls", {}).get("desktop", {}).get("page", "")
-        if enlace:
-            break
+    ev = eventos[hoy.year % min(3, len(eventos))]
+    enlace = next((p.get("content_urls", {}).get("desktop", {}).get("page", "")
+                   for p in ev.get("pages", []) if p.get("content_urls")), "")
     return {"anio": ev.get("year"), "texto": ev.get("text", ""), "enlace": enlace}
 
 
-def fecha_larga(d: datetime) -> str:
+def tipo_de_cambio(hoy, obtener):
+    inicio = (hoy - timedelta(days=8)).strftime("%Y-%m-%d")
+    url = f"https://api.frankfurter.app/{inicio}..?from=USD&to=MXN,KRW,EUR"
+    try:
+        tasas = json.loads(obtener(url, "cambio"))["rates"]
+        fechas = sorted(tasas)
+        h, a = tasas[fechas[-1]], tasas[fechas[-2]]
+    except Exception:
+        return None
+
+    def fila(nombre, hoy_v, ayer_v, dec):
+        return {"nombre": nombre, "valor": f"{hoy_v:,.{dec}f}", "cambio": (hoy_v - ayer_v) / ayer_v * 100}
+
+    return [
+        fila("Dólar → pesos", h["MXN"], a["MXN"], 2),
+        fila("Dólar → wones", h["KRW"], a["KRW"], 0),
+        fila("Peso → wones", h["KRW"] / h["MXN"], a["KRW"] / a["MXN"], 1),
+        fila("Euro → pesos", h["MXN"] / h["EUR"], a["MXN"] / a["EUR"], 2),
+    ]
+
+
+def historia_de_pais(config, hoy, secciones):
+    """Sale cada N días, o cualquier día en que haya poca noticia."""
+    paises = json.loads((RAIZ / "paises.json").read_text(encoding="utf-8"))
+    cada = config.get("historia_cada_dias", 2)
+    poca_noticia = sum(len(s["notas"]) for s in secciones.values()) < 8
+    if hoy.toordinal() % cada and not poca_noticia:
+        return None
+    return paises[(hoy.toordinal() // cada) % len(paises)]
+
+
+# ---------------------------------------------------------------- HTML
+
+e = html.escape
+
+
+def fecha_larga(d):
     return f"{DIAS[d.weekday()]} {d.day} de {MESES[d.month - 1]} de {d.year}"
 
 
-def render(config, secciones, hoy, dia) -> str:
-    total = sum(len(s["notas"]) + (1 if s["tramo"] else 0) for s in secciones)
-    minutos = max(1, round(total * 0.5))
-    e = html.escape
+def enlace(n, texto):
+    return f'<a href="{e(n["enlace"])}" target="_blank" rel="noopener">{texto}</a>'
 
-    bloques = []
-    for i, s in enumerate(secciones):
-        notas_html = []
-        for j, n in enumerate(s["notas"]):
-            principal = " principal" if i == 0 and j == 0 and len(s["notas"]) > 1 else ""
-            resumen = f'<p class="resumen">{e(n["resumen"])}</p>' if n["resumen"] else ""
-            fuente = f'<span class="fuente">{e(n["fuente"])}</span>' if n["fuente"] else ""
-            notas_html.append(
-                f'<article class="nota{principal}">'
-                f'<h3><a href="{e(n["enlace"])}" target="_blank" rel="noopener">{e(n["titulo"])}</a></h3>'
-                f'{resumen}{fuente}</article>'
-            )
-        if s["tramo"]:
-            t = s["tramo"]
-            notas_html.append(
-                f'<article class="nota tramo"><span class="etiqueta">Tramo de historia</span>'
-                f'<h3>{e(t["titulo"])}</h3><p class="resumen">{e(t["texto"])}</p></article>'
-            )
-        bloques.append(
-            f'<section><h2>{e(s["titulo"])}</h2><div class="notas">{"".join(notas_html)}</div></section>'
-        )
 
+def foto(n, clase=""):
+    if not n.get("imagen"):
+        return ""
+    return (f'<figure class="{clase}"><img src="{e(n["imagen"])}" alt="" loading="lazy" '
+            f'onerror="this.parentNode.remove()"><figcaption>Foto: {e(n["fuente"])}</figcaption></figure>')
+
+
+def nota_html(n, con_imagen=False):
+    resumen = f'<p class="resumen">{e(n["resumen"])}</p>' if n["resumen"] else ""
+    fuente = f'<p class="fuente">{e(n["fuente"])}</p>' if n["fuente"] else ""
+    return (f'<article class="nota"><h3>{enlace(n, e(n["titulo"]))}</h3>'
+            f'{foto(n) if con_imagen else ""}{resumen}{fuente}</article>')
+
+
+def seccion_html(titulo, notas, clase="", con_imagen=True):
+    if not notas:
+        return ""
+    cuerpo = "".join(nota_html(n, con_imagen and i == 0) for i, n in enumerate(notas))
+    return f'<section class="{clase}"><h2>{e(titulo)}</h2>{cuerpo}</section>'
+
+
+def render(config, secciones, hoy, dia, cambio, pais):
+    notas = lambda sid: secciones.get(sid, {"notas": []})["notas"]
+    mundo, mexico, finanzas, buenas = notas("mundo"), notas("mexico"), notas("finanzas"), notas("buenas")
+
+    # Si en México pasó algo grande, abre el periódico; si no, abre lo más cubierto del mundo
+    if mexico:
+        principal, etiqueta, mexico_resto, mundo_resto = mexico[0], "Última hora · México", mexico[1:], mundo
+    elif mundo:
+        principal, etiqueta, mexico_resto, mundo_resto = mundo[0], "Primera plana", [], mundo[1:]
+    else:
+        principal, etiqueta, mexico_resto, mundo_resto = None, "", [], []
+
+    total = len(mundo) + len(mexico) + len(finanzas) + len(buenas) + (2 if pais else 0)
+    minutos = max(2, round(total * 0.6))
+
+    if principal:
+        resumen = e(principal["resumen"]) or "Abre la nota para leerla completa."
+        portada = (f'<article class="principal"><p class="antetitulo">{e(etiqueta)}</p>'
+                   f'<h2 class="titular">{enlace(principal, e(principal["titulo"]))}</h2>'
+                   f'{foto(principal, "foto-principal")}'
+                   f'<p class="entrada capitular">{resumen}</p><p class="fuente">{e(principal["fuente"])}</p></article>')
+    else:
+        portada = '<p class="vacio">Hoy no llegaron noticias. Vuelve mañana.</p>'
+
+    lateral = ""
+    if cambio:
+        filas = "".join(
+            f'<tr><td>{e(c["nombre"])}</td><td class="num">{e(c["valor"])}</td>'
+            f'<td class="num {"sube" if c["cambio"] > 0 else "baja"}">'
+            f'{"▲" if c["cambio"] > 0 else "▼"} {abs(c["cambio"]):.2f}%</td></tr>' for c in cambio)
+        lateral += (f'<section class="caja"><h2>Indicadores</h2><table class="cambio">{filas}</table>'
+                    f'<p class="nota-pie">Tipo de cambio de referencia; variación contra el día anterior.</p></section>')
+    if mexico_resto:
+        lateral += seccion_html("También en México", mexico_resto, "caja", False)
     if dia:
         texto_dia = e(dia["texto"])
         if dia["enlace"]:
             texto_dia = f'<a href="{e(dia["enlace"])}" target="_blank" rel="noopener">{texto_dia}</a>'
-        bloques.insert(0, f'<aside class="dia"><span class="etiqueta">Un día como hoy, en {e(str(dia["anio"]))}</span>'
-                          f'<p>{texto_dia}</p></aside>')
+        lateral += (f'<section class="caja efemeride"><h2>Un día como hoy</h2>'
+                    f'<p class="anio">{e(str(dia["anio"]))}</p><p>{texto_dia}</p></section>')
 
-    cuerpo = "".join(bloques) or '<p class="vacio">Hoy no llegaron noticias. Vuelve mañana.</p>'
+    pais_html = ""
+    if pais:
+        pais_html = (f'<section class="pais"><h2>Historia de un país</h2>'
+                     f'<p class="antetitulo">{e(pais["pais"])}</p><h3>{e(pais["titulo"])}</h3>'
+                     f'<p class="capitular">{e(pais["texto"])}</p></section>')
+
+    abajo = buenas_html = seccion_html("Buenas noticias", buenas, "buenas")
+    abajo = f'<div class="abajo{" una" if not (buenas_html and pais_html) else ""}">{buenas_html}{pais_html}</div>' \
+        if (buenas_html or pais_html) else ""
+
     return PLANTILLA.format(
-        nombre=e(config["nombre"]),
-        lema=e(config.get("lema", "")),
-        fecha=e(fecha_larga(hoy)),
-        numero=hoy.timetuple().tm_yday,
-        total=total,
-        minutos=minutos,
-        hora=e(config.get("hora_edicion", "")),
-        cuerpo=cuerpo,
+        nombre=e(config["nombre"]), lema=e(config.get("lema", "")),
+        ciudad=e(config.get("ciudad", "")), fecha=e(fecha_larga(hoy)),
+        numero=hoy.timetuple().tm_yday, minutos=minutos, hora=e(config.get("hora_edicion", "")),
+        portada=portada, lateral=lateral,
+        mundo=seccion_html("Mundo", mundo_resto, "mundo"),
+        finanzas=seccion_html("Finanzas", finanzas, "finanzas"),
+        abajo=abajo,
     )
 
 
@@ -280,67 +345,104 @@ PLANTILLA = """<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Diario">
+<meta name="theme-color" content="#f3eee2">
 <title>{nombre} · {fecha}</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=UnifrakturMaguntia&family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=Libre+Caslon+Text:ital,wght@0,400;0,700;1,400&display=swap" rel="stylesheet">
 <style>
-  :root {{ --papel:#f6f1e7; --tinta:#1b1a17; --gris:#6b665c; --linea:#cfc6b4; --acento:#8c2f1b; --caja:#ede5d4; }}
-  @media (prefers-color-scheme: dark) {{
-    :root {{ --papel:#16150f; --tinta:#ece6d8; --gris:#a39d8f; --linea:#3a372f; --acento:#e08a6d; --caja:#201e17; }}
-  }}
+  :root {{ --papel:#f3eee2; --tinta:#16140f; --gris:#5f5a50; --suave:#c9c0ad; --rojo:#9b1c12; --verde:#1f6b2a; }}
   * {{ box-sizing:border-box; }}
-  body {{ margin:0; background:var(--papel); color:var(--tinta);
-         font-family:"Source Serif 4", Georgia, serif; font-size:17px; line-height:1.5; }}
-  .hoja {{ max-width:860px; margin:0 auto; padding:28px 20px 60px; }}
-  header {{ text-align:center; border-bottom:3px double var(--tinta); padding-bottom:14px; }}
-  .datos {{ display:flex; justify-content:space-between; font-size:12px; letter-spacing:.08em;
-           text-transform:uppercase; color:var(--gris); border-bottom:1px solid var(--tinta);
-           padding-bottom:6px; margin-bottom:14px; }}
-  h1 {{ font-family:"Playfair Display", Georgia, serif; font-weight:900; font-size:clamp(38px,9vw,68px);
-       line-height:1; margin:6px 0 8px; letter-spacing:-.01em; }}
-  .lema {{ font-style:italic; color:var(--gris); margin:0; }}
-  section {{ margin-top:30px; }}
-  h2 {{ font-family:"Playfair Display", Georgia, serif; font-size:13px; letter-spacing:.18em;
-       text-transform:uppercase; border-top:2px solid var(--tinta); border-bottom:1px solid var(--linea);
-       padding:6px 0; margin:0 0 14px; color:var(--acento); }}
-  .notas {{ display:grid; grid-template-columns:repeat(2, 1fr); gap:18px 28px; }}
-  .nota {{ border-bottom:1px solid var(--linea); padding-bottom:14px; }}
-  .nota.principal {{ grid-column:1 / -1; }}
-  .nota.principal h3 {{ font-size:30px; }}
-  h3 {{ font-family:"Playfair Display", Georgia, serif; font-weight:700; font-size:20px;
-       line-height:1.2; margin:0 0 6px; }}
-  h3 a {{ color:inherit; text-decoration:none; }}
-  h3 a:hover {{ text-decoration:underline; text-decoration-thickness:1px; }}
-  .resumen {{ margin:0 0 6px; }}
-  .fuente {{ font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--gris); }}
-  footer {{ margin-top:44px; text-align:center; border-top:3px double var(--tinta); padding-top:22px; }}
-  .fin {{ font-family:"Playfair Display", Georgia, serif; font-size:26px; margin:0 0 6px; }}
-  footer p {{ color:var(--gris); margin:4px 0; }}
-  .etiqueta {{ display:block; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
-              color:var(--acento); margin-bottom:6px; }}
-  .tramo {{ background:var(--caja); padding:14px 16px; border:1px solid var(--linea); }}
-  .tramo h3 {{ font-style:italic; }}
-  .dia {{ margin-top:22px; padding:12px 0; border-bottom:1px solid var(--linea); text-align:center; }}
-  .dia p {{ margin:0; font-style:italic; }}
-  .dia a {{ color:inherit; text-decoration:none; }}
-  .vacio {{ text-align:center; color:var(--gris); margin-top:40px; }}
-  @media (max-width:640px) {{
-    .notas {{ grid-template-columns:1fr; }}
-    .nota.principal h3 {{ font-size:25px; }}
-    .datos span:nth-child(2) {{ display:none; }}
+  html {{ background:#d9d2c2; }}
+  body {{ margin:0; color:var(--tinta); font-family:"Libre Caslon Text", Georgia, serif; font-size:15.5px; line-height:1.5; }}
+  .hoja {{ max-width:1100px; margin:0 auto; padding:22px 28px 50px; background:var(--papel); min-height:100vh;
+          background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .06 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
+          box-shadow:0 0 30px rgba(0,0,0,.18); }}
+  a {{ color:inherit; text-decoration:none; }}
+  a:hover {{ text-decoration:underline; text-decoration-thickness:1px; }}
+
+  .orejas {{ display:flex; justify-content:space-between; font-size:11px; font-style:italic; color:var(--gris); }}
+  .orejas div {{ border:1px solid var(--tinta); padding:4px 8px; max-width:170px; text-align:center; line-height:1.3; }}
+  .cabecera {{ font-family:"UnifrakturMaguntia", "Old English Text MT", serif; font-weight:400;
+              font-size:clamp(40px, 9vw, 94px); text-align:center; margin:2px 0; line-height:1.05; }}
+  .fecha {{ display:flex; justify-content:space-between; border-top:3px double var(--tinta);
+           border-bottom:3px double var(--tinta); padding:5px 2px; font-size:11px; text-transform:uppercase; letter-spacing:.09em; }}
+
+  .portada {{ display:grid; grid-template-columns:2fr 1fr; margin-top:18px; border-bottom:2px solid var(--tinta); padding-bottom:16px; }}
+  .portada > .principal {{ padding-right:22px; border-right:1px solid var(--tinta); }}
+  .portada > aside {{ padding-left:22px; }}
+  .cuerpo {{ display:grid; grid-template-columns:2fr 1fr; margin-top:16px; }}
+  .cuerpo > .mundo {{ padding-right:22px; column-count:2; column-gap:30px; column-rule:1px solid var(--suave); }}
+  .cuerpo > .finanzas {{ padding-left:22px; border-left:1px solid var(--tinta); }}
+  .cuerpo > .finanzas:first-child {{ border:0; padding:0; grid-column:1 / -1; }}
+  .mundo h2 {{ column-span:all; }}
+  .mundo .nota {{ break-inside:avoid; }}
+  .abajo {{ display:grid; grid-template-columns:1fr 1fr; margin-top:18px; border-top:2px solid var(--tinta); padding-top:14px; }}
+  .abajo > *:first-child {{ padding-right:22px; border-right:1px solid var(--tinta); }}
+  .abajo > *:last-child {{ padding-left:22px; }}
+  .abajo.una {{ grid-template-columns:1fr; }}
+  .abajo.una > * {{ padding:0; border:0; }}
+
+  h2 {{ font-family:"Playfair Display", Georgia, serif; font-size:13px; letter-spacing:.22em; text-transform:uppercase;
+       text-align:center; margin:0 0 12px; border-top:1px solid var(--tinta); border-bottom:1px solid var(--tinta); padding:4px 0; }}
+  .antetitulo {{ font-size:11px; letter-spacing:.16em; text-transform:uppercase; color:var(--rojo); font-weight:700; margin:0 0 6px; }}
+  .titular {{ font-family:"Playfair Display", Georgia, serif; font-weight:900; font-size:clamp(30px, 4.6vw, 50px);
+             line-height:1.04; letter-spacing:-.01em; text-transform:none; text-align:left; border:0; padding:0; margin:0 0 14px; }}
+  .entrada {{ font-size:18px; margin:0 0 8px; text-align:left; }}
+  .capitular {{ text-align:justify; hyphens:auto; }}
+  .capitular::first-letter {{ float:left; font-family:"Playfair Display", serif; font-weight:900;
+                              font-size:60px; line-height:.82; padding:6px 8px 0 0; }}
+  .nota {{ border-bottom:1px solid var(--suave); padding-bottom:12px; margin-bottom:12px; }}
+  .nota:last-child {{ border-bottom:0; margin-bottom:0; }}
+  h3 {{ font-family:"Playfair Display", Georgia, serif; font-weight:700; font-size:20px; line-height:1.18; margin:0 0 6px; }}
+  .resumen {{ margin:0 0 4px; text-align:justify; hyphens:auto; }}
+  .fuente {{ font-size:10.5px; letter-spacing:.1em; text-transform:uppercase; color:var(--gris); margin:0; }}
+  figure {{ margin:8px 0 10px; }}
+  figure img {{ width:100%; display:block; aspect-ratio:3/2; object-fit:cover; border:1px solid var(--tinta);
+               filter:grayscale(1) contrast(1.15) sepia(.12); }}
+  .foto-principal img {{ aspect-ratio:16/9; }}
+  figcaption {{ font-size:11px; font-style:italic; color:var(--gris); margin-top:3px; }}
+
+  .caja {{ margin-bottom:18px; }}
+  .cambio {{ width:100%; border-collapse:collapse; font-size:14px; }}
+  .cambio td {{ padding:5px 0; border-bottom:1px dotted var(--suave); }}
+  .num {{ text-align:right; font-variant-numeric:tabular-nums; white-space:nowrap; padding-left:8px !important; }}
+  .sube {{ color:var(--verde); }} .baja {{ color:var(--rojo); }}
+  .nota-pie {{ font-size:11px; font-style:italic; color:var(--gris); margin:6px 0 0; }}
+  .efemeride .anio {{ font-family:"Playfair Display", serif; font-weight:900; font-size:36px; margin:0; line-height:1; }}
+  .efemeride p {{ margin:4px 0 0; }}
+  .buenas h2 {{ color:var(--verde); }}
+  .buenas h3::before {{ content:"☀ "; color:var(--verde); }}
+  .pais h3 {{ font-size:25px; font-style:italic; }}
+
+  footer {{ margin-top:30px; text-align:center; border-top:3px double var(--tinta); padding-top:18px; }}
+  .fin {{ font-family:"UnifrakturMaguntia", serif; font-size:36px; margin:0; }}
+  footer p {{ margin:4px 0; color:var(--gris); font-style:italic; }}
+  .vacio {{ text-align:center; color:var(--gris); }}
+
+  @media (max-width:820px) {{
+    .hoja {{ padding:14px 16px 40px; }}
+    .orejas, .fecha span:nth-child(2) {{ display:none; }}
+    .portada, .cuerpo, .abajo {{ grid-template-columns:1fr; }}
+    .portada > *, .cuerpo > *, .abajo > * {{ padding:0 !important; border:0 !important; }}
+    .portada > aside, .cuerpo > * + *, .abajo > * + * {{ margin-top:16px; border-top:2px solid var(--tinta) !important; padding-top:14px !important; }}
+    .cuerpo > .mundo {{ column-count:1; }}
   }}
 </style>
 </head>
 <body>
 <div class="hoja">
-  <header>
-    <div class="datos"><span>Edición n.º {numero}</span><span>{total} notas · {minutos} min de lectura</span><span>{fecha}</span></div>
-    <h1>{nombre}</h1>
-    <p class="lema">{lema}</p>
-  </header>
-  {cuerpo}
+  <div class="orejas"><div>«{lema}»</div><div>Precio: cero minutos de scroll infinito</div></div>
+  <h1 class="cabecera">{nombre}</h1>
+  <div class="fecha"><span>{ciudad} · {fecha}</span><span>Edición n.º {numero}</span><span>Lectura: {minutos} min</span></div>
+
+  <div class="portada">{portada}<aside>{lateral}</aside></div>
+  <div class="cuerpo">{mundo}{finanzas}</div>
+  {abajo}
+
   <footer>
-    <p class="fin">Fin de la edición.</p>
+    <p class="fin">Fin de la edición</p>
     <p>Ya estás al día. No hay nada más que ver aquí.</p>
     <p>La siguiente edición sale mañana a las {hora}.</p>
   </footer>
@@ -350,41 +452,40 @@ PLANTILLA = """<!DOCTYPE html>
 """
 
 
+# ---------------------------------------------------------------- main
+
 def main():
     p = argparse.ArgumentParser()
-    p.add_argument("--local", help="carpeta con archivos .xml para probar sin internet")
+    p.add_argument("--local", help="carpeta con archivos de prueba")
     args = p.parse_args()
 
     config = json.loads((RAIZ / "feeds.json").read_text(encoding="utf-8"))
-
-    if args.local:
-        archivos = sorted(Path(args.local).glob("*.xml"))
-        mapa, i = {}, 0
-        for sec in config["secciones"]:
-            for url in sec["fuentes"]:
-                mapa[url] = archivos[i % len(archivos)]
-                i += 1
-        def obtener(url):
-            if "wikipedia" in url:
-                return (Path(args.local) / "dia.json").read_bytes()
-            return mapa[url].read_bytes()
-    else:
-        obtener = descargar
-
-    historia = json.loads((RAIZ / "historia.json").read_text(encoding="utf-8"))
     hoy = datetime.now(ZoneInfo(config.get("zona_horaria", "UTC")))
 
-    secciones, fallidas = armar_secciones(config, obtener, historia, hoy)
-    dia = dia_como_hoy(hoy, obtener, config.get("intereses", []))
-    SALIDA.mkdir(exist_ok=True)
-    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia), encoding="utf-8")
+    if args.local:
+        carpeta = Path(args.local)
 
-    total = sum(len(s["notas"]) for s in secciones)
-    tramos = sum(1 for s in secciones if s["tramo"])
-    print(f"Edición lista: {total} notas y {tramos} tramos de historia en {len(secciones)} secciones.")
+        def obtener(url, que):
+            return (carpeta / f"{que}.{'json' if que in ('dia', 'cambio') else 'xml'}").read_bytes()
+    else:
+        def obtener(url, que):
+            return descargar(url)
+
+    secciones, fallidas = armar(config, obtener)
+    dia = dia_como_hoy(hoy, obtener)
+    cambio = tipo_de_cambio(hoy, obtener)
+    pais = historia_de_pais(config, hoy, secciones)
+
+    SALIDA.mkdir(exist_ok=True)
+    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia, cambio, pais), encoding="utf-8")
+
+    for s in secciones.values():
+        print(f"{s['titulo']}: {len(s['notas'])} notas")
+    print(f"Un día como hoy: {'sí' if dia else 'no'} · Tipo de cambio: {'sí' if cambio else 'no'} · "
+          f"Historia de un país: {pais['pais'] if pais else 'hoy no'}")
     for f in fallidas:
         print(f"  Fuente sin respuesta: {f}", file=sys.stderr)
-    if total == 0 and not args.local:
+    if not args.local and not any(s["notas"] for s in secciones.values()):
         sys.exit("No se obtuvo ninguna noticia.")
 
 

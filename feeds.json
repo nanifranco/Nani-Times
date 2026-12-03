@@ -1,83 +1,65 @@
 {
   "nombre": "El Diario de Nani",
   "lema": "Una edición al día. Lees, te enteras, cierras.",
+  "ciudad": "Seúl",
   "zona_horaria": "Asia/Seoul",
   "hora_edicion": "6:00",
-  "notas_por_seccion": 3,
-  "horas_maximas": 48,
+  "horas_maximas": 36,
+  "historia_cada_dias": 2,
 
-  "_ayuda": "intereses suben una nota en el orden; evitar la descarta; palabras (por sección) son obligatorias: si ninguna nota de la sección las trae, sale un tramo de historia del tema.",
-
-  "intereses": [
-    "robot", "automatiza", "mecatron", "plc", "siemens", "industria 4.0", "manufactura", "cnc",
-    "inteligencia artificial", "semiconductor", "ingenier", "emprend", "startup",
-    "cine", "pelicula", "director", "guion", "rodaje", "festival", "cineasta", "teatro",
-    "diseno", "arte", "museo", "corea", "seul", "monterrey", "cdmx", "ciudad de mexico",
-    "ciencia", "descubr", "espacio", "historia", "arqueolog"
-  ],
   "evitar": [
-    "futbol", "liga mx", "gol ", "boxeo", "nfl", "nba", "beisbol", "horoscopo", "farandula",
-    "chisme", "reality", "loteria", "en vivo", "minuto a minuto", "kardashian", "influencer"
+    "futbol", "liga mx", "gol ", "boxeo", "nfl", "nba", "beisbol", "formula 1", "tenis",
+    "horoscopo", "farandula", "chisme", "reality", "loteria", "en vivo", "minuto a minuto",
+    "kardashian", "influencer", "celebridad", "receta"
   ],
 
   "secciones": [
     {
-      "titulo": "Robótica y automatización",
-      "tema": "robotica",
-      "palabras": ["robot", "automatiza", "automation", "mecatron", "plc", "siemens", "industria 4.0",
-                   "manufactura", "fabrica", "cnc", "dron", "sensor", "semiconductor", "chip",
-                   "inteligencia artificial", "ingenier"],
-      "fuentes": [
-        "https://news.google.com/rss/search?q=rob%C3%B3tica+OR+%22automatizaci%C3%B3n+industrial%22+OR+mecatr%C3%B3nica+OR+%22industria+4.0%22+when:3d&hl=es-419&gl=MX&ceid=MX:es-419",
-        "https://spectrum.ieee.org/feeds/topic/robotics.rss",
-        "https://www.therobotreport.com/feed/"
-      ]
-    },
-    {
-      "titulo": "Cine y diseño de arte",
-      "tema": "cine",
-      "palabras": ["cine", "pelicula", "film", "director", "guion", "rodaje", "festival", "cineasta",
-                   "estreno", "oscar", "teatro", "museo", "exposicion", "diseno", "fotografia", "arte"],
-      "fuentes": [
-        "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/cultura/portada",
-        "https://news.google.com/rss/search?q=cine+OR+cineasta+OR+%22festival+de+cine%22+OR+%22direcci%C3%B3n+de+arte%22+when:2d&hl=es-419&gl=MX&ceid=MX:es-419"
-      ]
-    },
-    {
-      "titulo": "Corea",
-      "tema": "corea",
-      "palabras": ["corea", "seul", "korea", "seoul"],
-      "fuentes": [
-        "https://sp.yna.co.kr/RSS/news.xml",
-        "https://news.google.com/rss/search?q=%22Corea+del+Sur%22+when:2d&hl=es-419&gl=MX&ceid=MX:es-419"
-      ]
-    },
-    {
+      "id": "mexico",
       "titulo": "México",
-      "tema": "mexico",
+      "notas": 2,
+      "solo_si_es_grande": true,
+      "grande": [
+        "sismo", "terremoto", "huracan", "tormenta tropical", "inundacion", "explosion", "volcan",
+        "eleccion", "sheinbaum", "presidenta", "reforma", "arancel", "t-mec", "emergencia",
+        "evacua", "muertos", "historico", "record", "crisis", "protesta", "marcha",
+        "banxico", "peso mexicano", "suprema corte", "desaparec", "cartel", "trump"
+      ],
       "fuentes": [
+        "https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
-        "https://animalpolitico.com/feed",
-        "https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=MX&ceid=MX:es-419"
+        "https://animalpolitico.com/feed"
       ]
     },
     {
+      "id": "mundo",
       "titulo": "Mundo",
-      "tema": "general",
+      "notas": 6,
       "fuentes": [
+        "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.bbci.co.uk/mundo/rss.xml",
         "https://rss.dw.com/xml/rss-sp-all",
-        "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419"
+        "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
       ]
     },
     {
-      "titulo": "Ciencia",
-      "tema": "ciencia",
-      "palabras": ["ciencia", "cientific", "investiga", "estudio", "descubr", "espacio", "nasa",
-                   "planeta", "fisica", "biolog", "arqueolog", "clima", "especie"],
+      "id": "finanzas",
+      "titulo": "Finanzas",
+      "notas": 3,
       "fuentes": [
-        "https://news.google.com/rss/headlines/section/topic/SCIENCE?hl=es-419&gl=MX&ceid=MX:es-419",
-        "https://feeds.bbci.co.uk/mundo/rss.xml"
+        "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=es-419&gl=MX&ceid=MX:es-419",
+        "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
+        "https://expansion.mx/rss"
+      ]
+    },
+    {
+      "id": "buenas",
+      "titulo": "Buenas noticias",
+      "notas": 3,
+      "fuentes": [
+        "https://www.positive.news/feed/",
+        "https://www.goodnewsnetwork.org/feed/",
+        "https://reasonstobecheerful.world/feed/"
       ]
     }
   ]
