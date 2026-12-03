@@ -78,7 +78,7 @@
   .cultura .rejilla.una { grid-template-columns:1fr; }
   .cultura article { padding:0 18px; border-left:1px solid var(--suave); }
   .cultura article:first-child { padding-left:0; border-left:0; }
-  .dato { font-family:"Playfair Display", serif; font-size:21px; line-height:1.35; font-style:italic; margin:0; }
+  .dato { font-family:"Playfair Display", serif; font-size:19px; line-height:1.35; font-style:italic; margin:0; }
   .cultura h3 { font-style:italic; }
 
   /* Cuerpo */
@@ -180,15 +180,22 @@ async function pesoDolar(corte) {
   return { valor: hoy.toFixed(2), dia, aviso };
 }
 
+// Solo cuenta como relevante si es de México o un hito de cultura general
+const HITOS = ["primer", "primera", "independencia", "revolucion", "constitucion", "tratado", "descubr",
+  "invent", "fund", "premio nobel", "guerra mundial", "luna", "espacio", "caida", "abolic", "derechos", "patente", "estreno", "publica"];
+
 async function unDiaComoHoy(corte) {
   const d = await pedir(`https://es.wikipedia.org/api/rest_v1/feed/onthisday/all/${dos(corte.getMonth() + 1)}/${dos(corte.getDate())}`);
   const cand = [];
   for (const [grupo, peso, prefijo] of [["selected", 3, ""], ["events", 2, ""], ["births", 1, "Nace "], ["deaths", 1, "Muere "]]) {
     for (const ev of d[grupo] || []) {
       if (!ev.text || !ev.year) continue;
-      const puntos = (normal(ev.text).includes("mexic") ? 10 : 0) + peso;
+      const t = normal(ev.text);
+      const mexicano = t.includes("mexic");
+      const hito = grupo === "selected" && HITOS.some(h => t.includes(h));
+      if (!mexicano && !hito) continue;
       const url = (ev.pages || []).map(p => p.content_urls?.desktop?.page).find(Boolean) || "";
-      cand.push({ puntos, anio: ev.year, texto: prefijo + ev.text, url });
+      cand.push({ puntos: (mexicano ? 10 : 0) + peso, anio: ev.year, texto: prefijo + ev.text, url });
     }
   }
   if (!cand.length) return null;
@@ -247,32 +254,14 @@ async function imprimir() {
       + `<p class="nota-pie">Pesos por dólar · tipo de cambio de referencia.</p></section>`;
   }
   if (ed) lateral += seccion("También en México", ed.mexico, "caja", false);
-  if (dia) {
+  // Si hoy ya hay una fecha importante arriba, o no hay nada relevante, va un dato curioso
+  if (dia && !ef) {
     const texto = dia.url ? `<a href="${esc(dia.url)}" target="_blank" rel="noopener">${esc(dia.texto)}</a>` : esc(dia.texto);
     lateral += `<section class="caja efemeride"><h2>Un día como hoy</h2><p class="anio">${esc(dia.anio)}</p><p>${texto}</p></section>`;
+  } else if (cultura?.datos?.length) {
+    lateral += `<section class="caja"><h2>¿Sabías que…?</h2><p class="dato">${esc(cultura.datos[n % cultura.datos.length])}</p></section>`;
   }
   html += `<div class="portada"><div class="izq">${izq}</div><aside>${lateral}</aside></div>`;
-
-  // Cultura general: un dato curioso diario y, cada tres días, algo más
-  if (cultura) {
-    const piezas = [];
-    if (cultura.datos?.length) {
-      piezas.push(`<article><p class="antetitulo">¿Sabías que…?</p><p class="dato">${esc(cultura.datos[n % cultura.datos.length])}</p></article>`);
-    }
-    if (n % 3 === 0) {
-      const tipos = [["palabras", "Palabra del día"], ["obras", "Una obra para conocer"], ["conceptos", "Un concepto"], ["personajes", "Un personaje"]]
-        .filter(([k]) => cultura[k]?.length);
-      if (tipos.length) {
-        const vuelta = Math.floor(n / 3);
-        const [k, etiqueta] = tipos[vuelta % tipos.length];
-        const item = cultura[k][Math.floor(vuelta / tipos.length) % cultura[k].length];
-        piezas.push(`<article><p class="antetitulo">${etiqueta}</p><h3>${esc(item.titulo)}</h3><p class="resumen">${esc(item.texto)}</p></article>`);
-      }
-    }
-    if (piezas.length) {
-      html += `<section class="cultura"><h2>Cultura general</h2><div class="rejilla${piezas.length === 1 ? " una" : ""}">${piezas.join("")}</div></section>`;
-    }
-  }
 
   if (ed) {
     html += `<div class="cuerpo">${seccion("Mundo", ed.mundo, "mundo")}${seccion("Finanzas", ed.finanzas, "finanzas")}</div>`;
@@ -282,7 +271,7 @@ async function imprimir() {
   }
 
   document.getElementById("diario").innerHTML = html;
-  const piezasTotales = document.querySelectorAll("#diario .nota, #diario .hoyes, #diario .cultura article, #diario .titular, #diario .secundaria").length;
+  const piezasTotales = document.querySelectorAll("#diario .nota, #diario .hoyes, #diario .titular, #diario .secundaria").length;
   document.getElementById("lectura").textContent = `Lectura: ${Math.max(3, Math.round(piezasTotales * 0.6))} min`;
 }
 
