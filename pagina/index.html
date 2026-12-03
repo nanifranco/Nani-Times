@@ -38,10 +38,12 @@
   .capitular::first-letter { float:left; font-family:"Playfair Display", serif; font-weight:900; font-size:60px; line-height:.82; padding:6px 8px 0 0; }
 
   /* Hoy es */
-  .hoyes { margin-top:16px; padding:6px 0 18px; border-bottom:2px solid var(--tinta); }
-  .hoyes h2 { font-weight:900; font-style:italic; font-size:clamp(26px, 3.6vw, 38px); line-height:1.1;
-              text-transform:none; letter-spacing:0; text-align:left; border:0; padding:0; margin:0 0 12px; }
-  .hoyes .capitular { column-count:3; column-gap:30px; column-rule:1px solid var(--suave); margin:0; font-size:16px; }
+  .hoyes h3 { font-style:italic; }
+  details summary { cursor:pointer; font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--rojo);
+                    font-weight:700; list-style:none; margin-top:4px; }
+  details summary::-webkit-details-marker { display:none; }
+  details summary::after { content:" ▾"; }
+  details[open] summary { display:none; }
 
   /* Portada */
   .portada { display:grid; grid-template-columns:2fr 1fr; margin-top:18px; border-bottom:2px solid var(--tinta); padding-bottom:16px; }
@@ -106,7 +108,7 @@
     .portada > aside, .cuerpo > * + * { margin-top:16px; border-top:2px solid var(--tinta) !important; padding-top:14px !important; }
     .cultura article + article { margin-top:14px; padding-top:12px !important; border-top:1px solid var(--suave) !important; }
     .buenas .nota + .nota { margin-top:12px; }
-    .cuerpo > .mundo, .hoyes .capitular { column-count:1; }
+    .cuerpo > .mundo { column-count:1; }
   }
 </style>
 </head>
@@ -222,13 +224,7 @@ async function imprimir() {
 
   let html = "";
 
-  // Hoy es…
   const ef = efem[`${dos(corte.getMonth() + 1)}-${dos(corte.getDate())}`];
-  if (ef) {
-    const cumple = ef.anio ? ` · Hoy se cumplen ${corte.getFullYear() - ef.anio} años` : "";
-    html += `<section class="hoyes"><p class="antetitulo">Hoy es · ${esc(ef.tipo)}${esc(cumple)}</p>`
-      + `<h2>${esc(ef.titulo)}</h2><p class="capitular">${esc(ef.texto)}</p></section>`;
-  }
 
   // Portada
   let izq = "";
@@ -247,6 +243,15 @@ async function imprimir() {
   }
 
   let lateral = "";
+  if (ef) {
+    const cumple = ef.anio ? ` · ${corte.getFullYear() - ef.anio} años` : "";
+    const frases = ef.texto.match(/[^.!?]+[.!?]+(\s|$)/g) || [ef.texto];
+    const inicio = frases.slice(0, 2).join("").trim(), resto = frases.slice(2).join("").trim();
+    lateral += `<section class="caja hoyes"><h2>Hoy es</h2><p class="antetitulo">${esc(ef.tipo)}${esc(cumple)}</p>`
+      + `<h3>${esc(ef.titulo)}</h3><p class="resumen">${esc(inicio)}</p>`
+      + (resto ? `<details><summary>Seguir leyendo</summary><p class="resumen">${esc(resto)}</p></details>` : "")
+      + `</section>`;
+  }
   if (peso) {
     lateral += `<section class="caja"><h2>Peso frente al dólar</h2><p class="dolar"><span class="valor">$${esc(peso.valor)}</span>`
       + `<span class="${peso.dia > 0 ? "baja" : "sube"}">${peso.dia > 0 ? "▲" : "▼"} ${Math.abs(peso.dia).toFixed(2)} %</span></p>`
@@ -271,7 +276,7 @@ async function imprimir() {
   }
 
   document.getElementById("diario").innerHTML = html;
-  const piezasTotales = document.querySelectorAll("#diario .nota, #diario .hoyes, #diario .titular, #diario .secundaria").length;
+  const piezasTotales = document.querySelectorAll("#diario .nota, #diario .titular, #diario .secundaria").length;
   document.getElementById("lectura").textContent = `Lectura: ${Math.max(3, Math.round(piezasTotales * 0.6))} min`;
 }
 

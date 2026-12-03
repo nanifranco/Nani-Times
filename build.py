@@ -173,29 +173,27 @@ def armar(config, obtener):
                  if m["origen"] != n["origen"] and len(n["palabras"] & m["palabras"]) >= 3}
         n["cobertura"] = len(otros)
 
-    # 3. Elegir notas por sección (las más cubiertas primero, por turnos entre medios)
+    # 3. Elegir notas por sección. El largo depende del día: entra todo lo que
+    #    estén cubriendo al menos `cobertura_minima` medios más, sin pasar de `maximo`,
+    #    y siempre al menos `minimo` (lo más importante que haya).
     vistas, usadas, secciones = set(), [], {}
     for sec in config["secciones"]:
-        listas = por_seccion[sec["id"]]
-        for l in listas:
-            if sec.get("solo_si_es_grande"):
-                l[:] = [n for n in l if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
-            l.sort(key=lambda n: (n["cobertura"], n["fecha"] or limite), reverse=True)
+        candidatas = [n for l in por_seccion[sec["id"]] for n in l]
+        if sec.get("solo_si_es_grande"):
+            candidatas = [n for n in candidatas
+                          if cuenta(n["texto"], sec.get("grande", [])) or n["cobertura"] >= 2]
+        candidatas.sort(key=lambda n: (n["cobertura"], n["fecha"] or limite), reverse=True)
+        minimo, maximo = sec.get("minimo", 0), sec.get("maximo", 5)
+        corte = sec.get("cobertura_minima", 1)
         elegidas = []
-        while len(elegidas) < sec["notas"] and any(listas):
-            for l in listas:
-                while l:
-                    n = l.pop(0)
-                    repetida = clave(n["titulo"]) in vistas or \
-                        any(len(n["palabras"] & ya) >= 3 for ya in usadas)
-                    if not repetida:            # la misma historia contada por otro medio
-                        vistas.add(clave(n["titulo"]))
-                        usadas.append(n["palabras"])
-                        elegidas.append(n)
-                        break
-                if len(elegidas) >= sec["notas"]:
-                    break
-        elegidas.sort(key=lambda n: n["cobertura"], reverse=True)
+        for n in candidatas:
+            if len(elegidas) >= maximo or (len(elegidas) >= minimo and n["cobertura"] < corte):
+                break
+            if clave(n["titulo"]) in vistas or any(len(n["palabras"] & ya) >= 3 for ya in usadas):
+                continue                        # la misma historia contada por otro medio
+            vistas.add(clave(n["titulo"]))
+            usadas.append(n["palabras"])
+            elegidas.append(n)
         secciones[sec["id"]] = elegidas
     return secciones, fallidas
 

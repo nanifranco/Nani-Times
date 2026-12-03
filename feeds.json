@@ -26,7 +26,6 @@
     {
       "id": "mexico",
       "titulo": "México",
-      "notas": 2,
       "solo_si_es_grande": true,
       "grande": [
         "sismo",
@@ -61,38 +60,47 @@
         "https://news.google.com/rss/headlines/section/topic/NATION?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/mexico/portada",
         "https://animalpolitico.com/feed"
-      ]
+      ],
+      "minimo": 0,
+      "maximo": 4,
+      "cobertura_minima": 2
     },
     {
       "id": "mundo",
       "titulo": "Mundo",
-      "notas": 7,
       "fuentes": [
         "https://news.google.com/rss/headlines/section/topic/WORLD?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.bbci.co.uk/mundo/rss.xml",
         "https://rss.dw.com/xml/rss-sp-all",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/internacional/portada"
-      ]
+      ],
+      "minimo": 4,
+      "maximo": 12,
+      "cobertura_minima": 1
     },
     {
       "id": "finanzas",
       "titulo": "Finanzas",
-      "notas": 3,
       "fuentes": [
         "https://news.google.com/rss/headlines/section/topic/BUSINESS?hl=es-419&gl=MX&ceid=MX:es-419",
         "https://feeds.elpais.com/mrss-s/pages/ep/site/elpais.com/section/economia/portada",
         "https://expansion.mx/rss"
-      ]
+      ],
+      "minimo": 1,
+      "maximo": 6,
+      "cobertura_minima": 1
     },
     {
       "id": "buenas",
       "titulo": "Buenas noticias",
-      "notas": 2,
       "fuentes": [
         "https://www.positive.news/feed/",
         "https://www.goodnewsnetwork.org/feed/",
         "https://reasonstobecheerful.world/feed/"
-      ]
+      ],
+      "minimo": 2,
+      "maximo": 2,
+      "cobertura_minima": 0
     }
   ]
 }
