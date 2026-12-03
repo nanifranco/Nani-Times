@@ -199,17 +199,40 @@ def armar(config, obtener):
 
 
 def dia_como_hoy(hoy, obtener):
-    url = f"https://es.wikipedia.org/api/rest_v1/feed/onthisday/selected/{hoy.month:02d}/{hoy.day:02d}"
+    """Un hecho de Wikipedia de un día como hoy; si hay uno de México, va primero."""
+    url = f"https://es.wikipedia.org/api/rest_v1/feed/onthisday/all/{hoy.month:02d}/{hoy.day:02d}"
     try:
-        eventos = json.loads(obtener(url, "dia")).get("selected", [])
+        datos = json.loads(obtener(url, "dia"))
     except Exception:
         return None
-    if not eventos:
+    candidatos = []
+    for grupo, peso in (("selected", 3), ("events", 2), ("births", 1), ("deaths", 1)):
+        for ev in datos.get(grupo, []):
+            if not ev.get("text") or not ev.get("year"):
+                continue
+            mexicano = "mexic" in normal(ev["text"])
+            prefijo = {"births": "Nace ", "deaths": "Muere "}.get(grupo, "")
+            texto = ev["text"]
+            if prefijo:                      # "Laura Esquivel, escritora" -> "Nace Laura Esquivel, escritora"
+                texto = prefijo + texto
+            candidatos.append(((10 if mexicano else 0) + peso, ev, texto))
+    if not candidatos:
         return None
-    ev = eventos[hoy.year % min(3, len(eventos))]
-    enlace = next((p.get("content_urls", {}).get("desktop", {}).get("page", "")
-                   for p in ev.get("pages", []) if p.get("content_urls")), "")
-    return {"anio": ev.get("year"), "texto": ev.get("text", ""), "enlace": enlace}
+    candidatos.sort(key=lambda c: c[0], reverse=True)
+    mejores = [c for c in candidatos if c[0] == candidatos[0][0]][:3]
+    _, ev, texto = mejores[hoy.year % len(mejores)]
+    enlace = next((pg.get("content_urls", {}).get("desktop", {}).get("page", "")
+                   for pg in ev.get("pages", []) if pg.get("content_urls")), "")
+    return {"anio": ev.get("year"), "texto": texto, "enlace": enlace}
+
+
+def efemeride(hoy):
+    """La fecha importante de hoy (México o cultura general), si la hay."""
+    fechas = json.loads((RAIZ / "efemerides.json").read_text(encoding="utf-8"))
+    ef = fechas.get(f"{hoy.month:02d}-{hoy.day:02d}")
+    if ef and ef.get("anio"):
+        ef = dict(ef, cumple=hoy.year - ef["anio"])
+    return ef
 
 
 def tipo_de_cambio(hoy, obtener):
@@ -277,7 +300,7 @@ def seccion_html(titulo, notas, clase="", con_imagen=True):
     return f'<section class="{clase}"><h2>{e(titulo)}</h2>{cuerpo}</section>'
 
 
-def render(config, secciones, hoy, dia, cambio, pais):
+def render(config, secciones, hoy, dia, cambio, pais, ef=None):
     notas = lambda sid: secciones.get(sid, {"notas": []})["notas"]
     mundo, mexico, finanzas, buenas = notas("mundo"), notas("mexico"), notas("finanzas"), notas("buenas")
 
@@ -328,7 +351,15 @@ def render(config, secciones, hoy, dia, cambio, pais):
     abajo = f'<div class="abajo{" una" if not (buenas_html and pais_html) else ""}">{buenas_html}{pais_html}</div>' \
         if (buenas_html or pais_html) else ""
 
+    hoy_es = ""
+    if ef:
+        cumple = f" · Hoy se cumplen {ef['cumple']} años" if ef.get("cumple") else ""
+        hoy_es = (f'<section class="hoyes"><p class="antetitulo">Hoy es · {e(ef["tipo"])}{e(cumple)}</p>'
+                  f'<h2 class="titular-hoy">{e(ef["titulo"])}</h2>'
+                  f'<p class="capitular">{e(ef["texto"])}</p></section>')
+
     return PLANTILLA.format(
+        hoy_es=hoy_es,
         nombre=e(config["nombre"]), lema=e(config.get("lema", "")),
         ciudad=e(config.get("ciudad", "")), fecha=e(fecha_larga(hoy)),
         numero=hoy.timetuple().tm_yday, minutos=minutos, hora=e(config.get("hora_edicion", "")),
@@ -404,6 +435,11 @@ PLANTILLA = """<!DOCTYPE html>
   .foto-principal img {{ aspect-ratio:16/9; }}
   figcaption {{ font-size:11px; font-style:italic; color:var(--gris); margin-top:3px; }}
 
+  .hoyes {{ margin-top:16px; padding:16px 0 18px; border-bottom:2px solid var(--tinta); }}
+  .titular-hoy {{ font-family:"Playfair Display", Georgia, serif; font-weight:900; font-style:italic;
+                 font-size:clamp(26px, 3.6vw, 38px); line-height:1.1; text-transform:none; letter-spacing:0;
+                 text-align:left; border:0; padding:0; margin:0 0 12px; }}
+  .hoyes .capitular {{ column-count:3; column-gap:30px; column-rule:1px solid var(--suave); margin:0; font-size:16px; }}
   .caja {{ margin-bottom:18px; }}
   .cambio {{ width:100%; border-collapse:collapse; font-size:14px; }}
   .cambio td {{ padding:5px 0; border-bottom:1px dotted var(--suave); }}
@@ -427,7 +463,7 @@ PLANTILLA = """<!DOCTYPE html>
     .portada, .cuerpo, .abajo {{ grid-template-columns:1fr; }}
     .portada > *, .cuerpo > *, .abajo > * {{ padding:0 !important; border:0 !important; }}
     .portada > aside, .cuerpo > * + *, .abajo > * + * {{ margin-top:16px; border-top:2px solid var(--tinta) !important; padding-top:14px !important; }}
-    .cuerpo > .mundo {{ column-count:1; }}
+    .cuerpo > .mundo, .hoyes .capitular {{ column-count:1; }}
   }}
 </style>
 </head>
@@ -437,6 +473,7 @@ PLANTILLA = """<!DOCTYPE html>
   <h1 class="cabecera">{nombre}</h1>
   <div class="fecha"><span>{ciudad} · {fecha}</span><span>Edición n.º {numero}</span><span>Lectura: {minutos} min</span></div>
 
+  {hoy_es}
   <div class="portada">{portada}<aside>{lateral}</aside></div>
   <div class="cuerpo">{mundo}{finanzas}</div>
   {abajo}
@@ -475,14 +512,16 @@ def main():
     dia = dia_como_hoy(hoy, obtener)
     cambio = tipo_de_cambio(hoy, obtener)
     pais = historia_de_pais(config, hoy, secciones)
+    ef = efemeride(hoy)
 
     SALIDA.mkdir(exist_ok=True)
-    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia, cambio, pais), encoding="utf-8")
+    (SALIDA / "index.html").write_text(render(config, secciones, hoy, dia, cambio, pais, ef), encoding="utf-8")
 
     for s in secciones.values():
         print(f"{s['titulo']}: {len(s['notas'])} notas")
     print(f"Un día como hoy: {'sí' if dia else 'no'} · Tipo de cambio: {'sí' if cambio else 'no'} · "
-          f"Historia de un país: {pais['pais'] if pais else 'hoy no'}")
+          f"Historia de un país: {pais['pais'] if pais else 'hoy no'} · "
+          f"Fecha importante: {ef['titulo'] if ef else 'hoy no'}")
     for f in fallidas:
         print(f"  Fuente sin respuesta: {f}", file=sys.stderr)
     if not args.local and not any(s["notas"] for s in secciones.values()):
